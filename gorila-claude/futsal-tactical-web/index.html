@@ -1,0 +1,2758 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Futsal Tactical Web</title>
+<style>
+  :root{
+    --bg:#eef2ee; --surface:#ffffff; --surface2:#e4ece7; --ink:#13211c; --muted:#52645c;
+    --line:#c9d6ce; --teal:#00736f; --teal-dark:#00554f; --teal-soft:#d7efec;
+    --amber:#b97a08; --amber-soft:#fbeecd; --navy:#17456e; --navy-soft:#dcebf7;
+    --charcoal:#333d39; --shadow:0 10px 28px rgba(19,33,28,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1714; --surface:#182420; --surface2:#20312a; --ink:#edf5f0; --muted:#a9bcb2;
+      --line:#33463d; --teal:#2fb3aa; --teal-dark:#7fd8d1; --teal-soft:#123b38;
+      --amber:#f0b84a; --amber-soft:#3d2f10; --navy:#7db6e8; --navy-soft:#17334d;
+      --charcoal:#c7d2cc; --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button,select,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+  /* ---------- Navegación ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .phase-tag{
+    font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px;font-size:.95rem;white-space:nowrap;
+  }
+  nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+  nav.tabs button{
+    border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:8px 16px;font-weight:600;font-size:.95rem;
+  }
+  nav.tabs button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ nav.tabs button[aria-selected="true"]{color:#06231f} }
+
+  /* ---------- Hero / resumen ---------- */
+  .hero{
+    margin-top:18px;border-radius:22px;padding:26px 24px;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal) 60%,#0a8a7d);
+    color:#fff;box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){ .hero{background:linear-gradient(135deg,#0b3532,#0d5a52 60%,#0a6e60)} }
+  .hero::before,.hero::after{content:"";position:absolute;border:2px solid rgba(255,255,255,.28);border-radius:50%;pointer-events:none}
+  .hero::before{width:340px;height:340px;right:-110px;top:-150px}
+  .hero::after{width:180px;height:180px;right:-30px;top:-70px}
+  .hero .court-line{position:absolute;top:0;bottom:0;right:118px;width:2px;background:rgba(255,255,255,.22);pointer-events:none}
+  .hero h1{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1;margin:0 0 6px;text-transform:uppercase;letter-spacing:.01em;position:relative;z-index:1}
+  .hero p{margin:0 0 18px;opacity:.92;position:relative;z-index:1}
+  .team-edit{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1;max-width:560px}
+  .team-edit input{
+    flex:1 1 220px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);
+    color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;
+  }
+  .team-edit input::placeholder{color:rgba(255,255,255,.75)}
+  .team-edit button{background:#fff;color:#00554f;border:0;border-radius:12px;padding:10px 18px;font-weight:800}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .stat .num{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:2.4rem;font-weight:700;line-height:1}
+  .stat .lbl{color:var(--muted);font-weight:600;font-size:.9rem;margin-top:4px}
+  .stat .sub{color:var(--muted);font-size:.88rem;margin-top:6px}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:16px;scroll-margin-top:170px}
+  @media (min-width:760px){ .panel{scroll-margin-top:96px} }
+  .panel h2{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:1.55rem;margin:0 0 6px}
+  .panel .hint{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+  .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{
+    border:1.5px solid var(--line);background:var(--surface);border-radius:12px;
+    padding:10px 18px;font-weight:700;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .btn.primary{color:#06231f} }
+  .btn.amber{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
+  .btn.danger{border:2px dashed var(--charcoal);color:var(--ink)}
+  .btn.small{min-height:40px;padding:6px 14px;font-size:.92rem;border-radius:10px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  .roadmap{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .roadmap li{display:flex;gap:12px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+  .roadmap .n{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-weight:700;font-size:1.2rem;min-width:1.6em;text-align:center}
+  .roadmap .st{margin-left:auto;font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  .roadmap li.now{border:2px solid var(--teal)}
+  .roadmap li.now .st{color:var(--teal-dark)}
+  .roadmap li.next{opacity:.75}
+
+  /* ---------- Formularios ---------- */
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.wide{grid-column:1/-1}
+  .field label{font-weight:700;font-size:.9rem}
+  .field input,.field select,.field textarea{
+    border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;width:100%;
+  }
+  .field textarea{min-height:64px;resize:vertical}
+  .form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .form-error{display:none;margin-top:12px;border:2px dashed var(--charcoal);border-radius:10px;padding:10px 14px;font-weight:600}
+  .form-error.show{display:block}
+  .hidden{display:none !important}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}
+  .toolbar .field{flex:1 1 200px}
+  .toolbar .field.narrow{flex:0 1 190px}
+  .count{font-weight:800;font-size:1.05rem;padding-bottom:10px}
+
+  /* ---------- Plantilla ---------- */
+  .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+  .player{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .player-head{display:flex;gap:14px;align-items:center}
+  .dorsal{
+    width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:grid;place-items:center;
+    background:var(--navy-soft);border:2.5px solid var(--navy);color:var(--ink);
+    font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-weight:700;font-size:1.5rem;
+  }
+  .player-name{font-weight:800;font-size:1.12rem;line-height:1.2;overflow-wrap:anywhere}
+  .pos-chip{display:inline-block;margin-top:4px;background:var(--teal-soft);border:1.5px solid var(--teal);color:var(--ink);
+    border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}
+  .player-meta{color:var(--muted);font-size:.93rem;display:grid;gap:3px;overflow-wrap:anywhere}
+  .player-meta a{color:var(--navy);font-weight:700}
+  .player-att{display:flex;align-items:center;gap:10px;font-size:.9rem;font-weight:600}
+  .bar{flex:1;height:12px;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface2)}
+  .bar > div{height:100%;background:repeating-linear-gradient(45deg,var(--teal) 0 8px,var(--teal-dark) 8px 16px)}
+  .player-actions{display:flex;gap:8px;margin-top:auto}
+  .player-actions .btn{flex:1}
+
+  .empty{
+    margin-top:14px;border:2px dashed var(--line);border-radius:var(--radius);padding:30px 22px;text-align:center;background:var(--surface);
+  }
+  .empty h3{margin:0 0 8px;font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:1.5rem;text-transform:uppercase}
+  .empty p{color:var(--muted);margin:0 auto 16px;max-width:46ch}
+  .empty .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+  /* ---------- Asistencia ---------- */
+  .att-layout{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:820px){ .att-layout{grid-template-columns:minmax(0,1fr)} }
+  .session-list{display:grid;gap:10px;margin-top:12px}
+  .session-item{
+    text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 15px;display:block;
+  }
+  .session-item[aria-pressed="true"]{border:2.5px solid var(--teal);background:var(--teal-soft)}
+  .session-item .when{font-weight:800}
+  .session-item .what{color:var(--muted);font-size:.92rem;margin-top:2px;overflow-wrap:anywhere}
+  .session-item .mini{font-size:.88rem;font-weight:700;margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .chip{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem;background:var(--surface2)}
+  .mark-row{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px 0;border-top:1px solid var(--line);
+  }
+  .mark-who{display:flex;align-items:center;gap:10px;font-weight:700;overflow-wrap:anywhere}
+  .mark-who .dorsal{width:38px;height:38px;flex-basis:38px;font-size:1.05rem;border-width:2px}
+  .mark-who .pos{color:var(--muted);font-weight:600;font-size:.88rem}
+  .mark-who .state-now{margin-left:auto;font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  .mark-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media (max-width:560px){ .mark-btns{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .mark-btn{
+    border-radius:12px;padding:9px 6px;font-weight:800;font-size:.92rem;background:var(--surface);
+    border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;
+  }
+  .mark-btn .ic{font-size:1.05rem;line-height:1}
+  .mark-btn[data-status="presente"]{border-color:var(--teal)}
+  .mark-btn[data-status="ausente"]{border-style:dashed;border-color:var(--charcoal)}
+  .mark-btn[data-status="justificado"]{border-color:var(--navy)}
+  .mark-btn[data-status="retraso"]{border-color:var(--amber)}
+  .mark-btn[aria-pressed="true"][data-status="presente"]{background:var(--teal);color:#fff}
+  .mark-btn[aria-pressed="true"][data-status="ausente"]{
+    background:repeating-linear-gradient(45deg,var(--surface2) 0 7px,var(--surface) 7px 14px);
+    border-width:3px;text-decoration:underline;text-underline-offset:3px;
+  }
+  .mark-btn[aria-pressed="true"][data-status="justificado"]{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){ .mark-btn[aria-pressed="true"][data-status="justificado"]{color:#0a1c2e} }
+  .mark-btn[aria-pressed="true"][data-status="retraso"]{background:var(--amber-soft);border-width:3px;text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- Tabla de porcentajes ---------- */
+  .att-table{width:100%;border-collapse:collapse;margin-top:10px}
+  .att-table th,.att-table td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+  .att-table th{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .att-table td.num,.att-table th.num{text-align:center;font-variant-numeric:tabular-nums}
+  .att-table .pct{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:1.35rem;font-weight:700;white-space:nowrap}
+  .att-table td.counts{display:none}
+  @media (max-width:640px){
+    .att-table td.counts{display:block}
+    .att-table td.hidden-count{display:none}
+    .att-table thead{display:none}
+    .att-table tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+    .att-table td{border:0;padding:2px 0}
+    .att-table td.num{text-align:left;font-size:.92rem;color:var(--muted)}
+    .att-table td.pct-cell{grid-row:1;grid-column:2;text-align:right}
+    .att-table td.counts{grid-column:1/-1}
+  }
+
+  /* ---------- Datos ---------- */
+  .data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:16px}
+  .data-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
+  .data-card h3{margin:0;font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;text-transform:uppercase;font-size:1.3rem}
+  .data-card p{margin:0;color:var(--muted);font-size:.94rem;flex:1}
+
+  /* ---------- Modal y aviso ---------- */
+  .modal-back{
+    position:fixed;inset:0;background:rgba(8,18,15,.55);z-index:60;
+    display:none;place-items:center;padding:18px;
+    padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .modal-back.show{display:grid}
+  .modal{background:var(--surface);border-radius:18px;max-width:460px;width:100%;padding:24px;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 10px;font-size:1.25rem}
+  .modal p{color:var(--muted);margin:0 0 20px}
+  .modal .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);z-index:70;opacity:0;pointer-events:none;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:12px 22px;
+    transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){ .toast{transition:none} html{scroll-behavior:auto} }
+  /* ---------- Partidos, estadísticas, multas, lesiones ---------- */
+  .injury-badge{display:inline-block;margin-top:6px;background:var(--amber-soft);border:2px dashed var(--amber);
+    color:var(--ink);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:800}
+  .match-layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:860px){ .match-layout{grid-template-columns:minmax(0,1fr)} }
+  .match-item{text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 15px;display:block}
+  .match-item[aria-pressed="true"]{border:2.5px solid var(--teal);background:var(--teal-soft)}
+  .match-item .when{font-weight:800}
+  .match-item .what{color:var(--muted);font-size:.92rem;margin-top:2px;overflow-wrap:anywhere}
+  .score-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .score{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:2rem;font-weight:700;line-height:1}
+  .result-tag{font-weight:900;border:2px solid var(--ink);border-radius:8px;padding:2px 9px;font-size:.85rem;letter-spacing:.05em}
+  .result-tag.win{background:var(--teal);color:#fff;border-color:var(--teal)}
+  @media (prefers-color-scheme: dark){ .result-tag.win{color:#06231f} }
+  .result-tag.draw{background:var(--amber-soft);border-style:dashed}
+  .result-tag.loss{background:repeating-linear-gradient(45deg,var(--surface2) 0 6px,var(--surface) 6px 12px)}
+  .result-tag.pending{background:var(--navy-soft);border-color:var(--navy)}
+  .callup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin:10px 0 4px}
+  .callup-btn{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px;
+    font-weight:700;text-align:left;display:flex;gap:8px;align-items:center;min-height:48px}
+  .callup-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .callup-btn[aria-pressed="true"]{color:#06231f} }
+  .stat-edit{border-top:1px solid var(--line);padding:12px 0}
+  .stat-edit .who{font-weight:800;margin-bottom:8px;overflow-wrap:anywhere}
+  .stat-inputs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  @media (max-width:560px){ .stat-inputs{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .stat-inputs .field label{font-size:.8rem}
+  .stat-inputs input{text-align:center;font-weight:700}
+  .gen-table{width:100%;border-collapse:collapse;margin-top:10px}
+  .gen-table th,.gen-table td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+  .gen-table th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .gen-table td.num,.gen-table th.num{text-align:center;font-variant-numeric:tabular-nums}
+  .gen-table .big{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:1.35rem;font-weight:700}
+  @media (max-width:700px){
+    .gen-table thead{display:none}
+    .gen-table tr{display:block;padding:12px 0;border-top:1px solid var(--line)}
+    .gen-table td{display:inline-block;border:0;padding:2px 10px 2px 0;text-align:left}
+    .gen-table td:first-child{display:block;padding-bottom:6px}
+    .gen-table td.num{text-align:left}
+    .gen-table td.num::before{content:attr(data-label) " ";color:var(--muted);font-size:.8rem;font-weight:700;text-transform:uppercase}
+  }
+  .rank-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .rank-list li{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);
+    border-radius:12px;background:var(--surface2);flex-wrap:wrap}
+  .rank-list .pos-n{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-weight:700;font-size:1.4rem;min-width:1.8em;text-align:center}
+  .rank-list .goals{margin-left:auto;font-weight:900;font-size:1.05rem;white-space:nowrap}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+  .mini-card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;
+    display:flex;flex-direction:column;gap:8px}
+  .mini-card.active-injury{border:2.5px dashed var(--amber)}
+  .mini-card .title{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere}
+  .mini-card .meta{color:var(--muted);font-size:.93rem;display:grid;gap:3px;overflow-wrap:anywhere}
+  .mini-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .mini-card .actions .btn{flex:1}
+  .status-pill{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:800;font-size:.85rem;border:2px solid var(--line)}
+  .status-pill.pending{background:var(--amber-soft);border-style:dashed;border-color:var(--amber)}
+  .status-pill.paid{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .status-pill.paid{color:#06231f} }
+  .status-pill.active{background:var(--amber-soft);border-style:dashed;border-color:var(--amber)}
+  .status-pill.recovered{background:var(--navy-soft);border-color:var(--navy)}
+  .money{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",system-ui,sans-serif;font-size:1.7rem;font-weight:700;line-height:1}
+  .totals-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .totals-row .chip{font-size:1rem;padding:8px 16px}
+
+  /* ---------- Pizarra ---------- */
+  .board-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .tool-btn{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 16px;font-weight:800;min-height:48px}
+  .tool-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .board-wrap{border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#166b52}
+  svg#court{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  svg#court .token{cursor:grab}
+  svg#court .token:active{cursor:grabbing}
+  .play-list{display:grid;gap:10px;margin-top:12px}
+  .play-item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 15px;background:var(--surface)}
+  .play-item.current{border:2.5px solid var(--teal);background:var(--teal-soft)}
+  .play-item .info{flex:1 1 200px;min-width:0}
+  .play-item .name{font-weight:800;overflow-wrap:anywhere}
+  .play-item .notes{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.92rem;font-weight:600;color:var(--muted)}
+  .legend .sw{display:inline-block;vertical-align:-3px;margin-right:6px}
+
+  footer{margin-top:34px;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="phase-tag">Futsal Tactical</span>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" data-view="resumen" aria-selected="true">Resumen</button>
+      <button role="tab" data-view="plantilla" aria-selected="false">Plantilla</button>
+      <button role="tab" data-view="asistencia" aria-selected="false">Asistencia</button>
+      <button role="tab" data-view="partidos" aria-selected="false">Partidos</button>
+      <button role="tab" data-view="estadisticas" aria-selected="false">Estadísticas</button>
+      <button role="tab" data-view="pizarra" aria-selected="false">Pizarra</button>
+      <button role="tab" data-view="multas" aria-selected="false">Multas</button>
+      <button role="tab" data-view="lesiones" aria-selected="false">Lesiones</button>
+      <button role="tab" data-view="datos" aria-selected="false">Datos</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ RESUMEN ============ -->
+  <section id="view-resumen">
+    <div class="hero">
+      <div class="court-line" aria-hidden="true"></div>
+      <h1 id="team-name-display">Mi equipo</h1>
+      <p>Plantilla, asistencia, partidos, estadísticas, pizarra táctica, multas y lesiones, en tu navegador.</p>
+      <form class="team-edit" id="team-form">
+        <label class="hidden" for="team-name-input">Nombre del equipo</label>
+        <input id="team-name-input" type="text" maxlength="60" placeholder="Nombre del equipo" autocomplete="off">
+        <button type="submit">Guardar nombre</button>
+      </form>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-players">0</div><div class="lbl" id="stat-players-lbl">Jugadores en plantilla</div><div class="sub" id="stat-positions"></div></div>
+      <div class="stat"><div class="num" id="stat-sessions">0</div><div class="lbl" id="stat-sessions-lbl">Sesiones registradas</div><div class="sub" id="stat-next"></div></div>
+      <div class="stat"><div class="num" id="stat-attendance">—</div><div class="lbl">Asistencia media</div><div class="sub">Presentes y retrasos sobre sesiones no justificadas</div></div>
+      <div class="stat"><div class="num" id="stat-matches">0</div><div class="lbl">Partidos jugados</div><div class="sub" id="stat-record"></div></div>
+      <div class="stat"><div class="num" id="stat-fines">0 €</div><div class="lbl">Multas pendientes</div><div class="sub" id="stat-fines-sub"></div></div>
+      <div class="stat"><div class="num" id="stat-injured">0</div><div class="lbl">Lesionados activos</div><div class="sub" id="stat-injured-sub"></div></div>
+    </div>
+
+    <div class="quick">
+      <button class="btn primary" data-goto="plantilla" data-open-player>+ Añadir jugador</button>
+      <button class="btn amber" data-goto="asistencia" data-open-session>+ Nueva sesión</button>
+      <button class="btn" data-goto="asistencia">Pasar lista</button>
+      <button class="btn primary" data-goto="partidos" data-open-match>+ Nuevo partido</button>
+      <button class="btn amber" data-goto="pizarra">▦ Abrir pizarra</button>
+      <button class="btn" data-goto="multas" data-open-fine>+ Nueva multa</button>
+      <button class="btn" data-goto="lesiones" data-open-injury>+ Registrar lesión</button>
+    </div>
+
+    <div class="panel">
+      <h2>Todo el equipo en un sitio</h2>
+      <p class="hint">Cada sección guarda sus datos en este navegador y entra en la copia de seguridad JSON.</p>
+      <ol class="roadmap">
+        <li class="now"><span class="n">✓</span><span><strong>Plantilla y asistencia</strong> — jugadores, sesiones y porcentajes</span><span class="st">Listo</span></li>
+        <li class="now"><span class="n">✓</span><span><strong>Partidos y estadísticas</strong> — convocatoria, resultado, goles, asistencias, tarjetas y minutos</span><span class="st">Listo</span></li>
+        <li class="now"><span class="n">✓</span><span><strong>Pizarra táctica</strong> — fichas arrastrables, flechas y jugadas guardadas</span><span class="st">Listo</span></li>
+        <li class="now"><span class="n">✓</span><span><strong>Multas y lesiones</strong> — pendientes, pagadas y vueltas estimadas</span><span class="st">Listo</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ PLANTILLA ============ -->
+  <section id="view-plantilla" class="hidden">
+    <div class="toolbar">
+      <div class="field">
+        <label for="player-search">Buscar jugador</label>
+        <input id="player-search" type="search" placeholder="Nombre, dorsal, posición…" autocomplete="off">
+      </div>
+      <div class="field narrow">
+        <label for="player-sort">Ordenar por</label>
+        <select id="player-sort">
+          <option value="dorsal">Dorsal</option>
+          <option value="nombre">Nombre</option>
+          <option value="posicion">Posición</option>
+          <option value="asistencia">Asistencia</option>
+        </select>
+      </div>
+      <div class="count" id="player-count" aria-live="polite"></div>
+      <button class="btn primary" id="btn-add-player">+ Añadir jugador</button>
+    </div>
+
+    <form class="panel hidden" id="player-form" novalidate>
+      <h2 id="player-form-title">Nuevo jugador</h2>
+      <div class="form-grid">
+        <div class="field"><label for="pf-name">Nombre *</label><input id="pf-name" type="text" maxlength="60" autocomplete="off" placeholder="Ej.: Mario García"></div>
+        <div class="field"><label for="pf-dorsal">Dorsal</label><input id="pf-dorsal" type="number" min="1" max="99" inputmode="numeric" placeholder="1–99"></div>
+        <div class="field"><label for="pf-position">Posición</label>
+          <select id="pf-position">
+            <option>Portero</option><option>Cierre</option><option>Ala</option>
+            <option>Pívot</option><option>Universal</option>
+          </select>
+        </div>
+        <div class="field"><label for="pf-phone">Teléfono (opcional)</label><input id="pf-phone" type="tel" maxlength="20" autocomplete="off" placeholder="6XX XX XX XX"></div>
+        <div class="field wide"><label for="pf-notes">Notas</label><textarea id="pf-notes" maxlength="300" placeholder="Ej.: zurdo, viene los martes, etc."></textarea></div>
+      </div>
+      <div class="form-error" id="player-form-error" role="alert"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="player-form-save">Guardar jugador</button>
+        <button type="button" class="btn" id="player-form-cancel">Cancelar</button>
+      </div>
+    </form>
+
+    <div id="players-list" class="players"></div>
+    <div id="players-empty" class="empty hidden">
+      <h3>Plantilla vacía</h3>
+      <p>Todavía no hay jugadores. Añade el primero con el botón de arriba, o carga un equipo de ejemplo para ver cómo funciona y borrarlo después.</p>
+      <div class="row">
+        <button class="btn primary" data-open-player>+ Añadir jugador</button>
+        <button class="btn" id="btn-example-1">Cargar equipo de ejemplo</button>
+      </div>
+    </div>
+    <div id="players-noresults" class="empty hidden">
+      <h3>Sin resultados</h3>
+      <p>Ningún jugador coincide con esa búsqueda.</p>
+    </div>
+  </section>
+
+  <!-- ============ ASISTENCIA ============ -->
+  <section id="view-asistencia" class="hidden">
+    <div class="att-layout">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+          <h2 style="font-family:'Arial Narrow','Roboto Condensed',system-ui,sans-serif;text-transform:uppercase;font-size:1.55rem;margin:0">Sesiones</h2>
+          <button class="btn primary" id="btn-add-session">+ Nueva sesión</button>
+        </div>
+
+        <form class="panel hidden" id="session-form" novalidate style="margin-top:12px">
+          <h2 id="session-form-title">Nueva sesión</h2>
+          <div class="form-grid">
+            <div class="field"><label for="sf-date">Fecha *</label><input id="sf-date" type="date" required></div>
+            <div class="field"><label for="sf-time">Hora *</label><input id="sf-time" type="time" value="19:00" required></div>
+            <div class="field"><label for="sf-title">Título</label><input id="sf-title" type="text" maxlength="60" placeholder="Entrenamiento" autocomplete="off"></div>
+            <div class="field"><label for="sf-place">Lugar (opcional)</label><input id="sf-place" type="text" maxlength="60" placeholder="Pabellón…" autocomplete="off"></div>
+          </div>
+          <div class="form-error" id="session-form-error" role="alert"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="session-form-save">Guardar sesión</button>
+            <button type="button" class="btn" id="session-form-cancel">Cancelar</button>
+          </div>
+        </form>
+
+        <div id="sessions-list" class="session-list"></div>
+        <div id="sessions-empty" class="empty hidden">
+          <h3>Sin sesiones</h3>
+          <p>Crea la primera sesión de entrenamiento para empezar a pasar lista.</p>
+          <div class="row"><button class="btn primary" data-open-session>+ Nueva sesión</button></div>
+        </div>
+      </div>
+
+      <div class="panel" id="marking-panel" style="margin-top:0">
+        <div id="marking-content"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Asistencia por jugador</h2>
+      <p class="hint">Porcentaje = presentes + retrasos, dividido entre las sesiones marcadas sin contar las justificadas. Toca un estado ya marcado para desmarcarlo.</p>
+      <div class="form-grid" style="max-width:640px">
+        <div class="field"><label for="period-select">Periodo</label>
+          <select id="period-select">
+            <option value="todo">Todo el historial</option>
+            <option value="30d">Últimos 30 días</option>
+            <option value="mes">Mes actual</option>
+            <option value="rango">Rango personalizado</option>
+          </select>
+        </div>
+        <div class="field hidden" id="period-from-wrap"><label for="period-from">Desde</label><input id="period-from" type="date"></div>
+        <div class="field hidden" id="period-to-wrap"><label for="period-to">Hasta</label><input id="period-to" type="date"></div>
+      </div>
+      <div id="period-summary" style="margin-top:10px;font-weight:700"></div>
+      <table class="att-table" id="att-table">
+        <thead><tr>
+          <th>Jugador</th><th class="num">✓ Pres.</th><th class="num">◷ Retr.</th>
+          <th class="num">✕ Aus.</th><th class="num">▤ Just.</th><th class="num">Asistencia</th>
+        </tr></thead>
+        <tbody id="att-tbody"></tbody>
+      </table>
+      <div id="att-empty" class="empty hidden">
+        <h3>Sin datos en este periodo</h3>
+        <p>Cuando marques asistencia en alguna sesión, aquí verás el porcentaje de cada jugador.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTIDOS ============ -->
+  <section id="view-partidos" class="hidden">
+    <div class="match-layout">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+          <h2 style="font-family:'Arial Narrow','Roboto Condensed',system-ui,sans-serif;text-transform:uppercase;font-size:1.55rem;margin:0">Partidos</h2>
+          <button class="btn primary" id="btn-add-match">+ Nuevo partido</button>
+        </div>
+        <div class="toolbar" style="margin-top:12px">
+          <div class="field narrow">
+            <label for="match-filter">Mostrar</label>
+            <select id="match-filter">
+              <option value="todos">Todos</option>
+              <option value="proximos">Por jugar</option>
+              <option value="jugados">Jugados</option>
+            </select>
+          </div>
+          <div class="count" id="match-count" aria-live="polite"></div>
+        </div>
+
+        <form class="panel hidden" id="match-form" novalidate style="margin-top:12px">
+          <h2 id="match-form-title">Nuevo partido</h2>
+          <div class="form-grid">
+            <div class="field"><label for="mf-date">Fecha *</label><input id="mf-date" type="date" required></div>
+            <div class="field"><label for="mf-time">Hora *</label><input id="mf-time" type="time" value="18:00" required></div>
+            <div class="field"><label for="mf-opponent">Rival *</label><input id="mf-opponent" type="text" maxlength="60" placeholder="Nombre del rival" autocomplete="off"></div>
+            <div class="field"><label for="mf-homeaway">Casa o fuera</label>
+              <select id="mf-homeaway"><option value="casa">🏠 En casa</option><option value="fuera">✈ Fuera</option></select>
+            </div>
+            <div class="field"><label for="mf-competition">Competición</label><input id="mf-competition" type="text" maxlength="60" placeholder="Liga, copa, amistoso…" autocomplete="off"></div>
+            <div class="field"><label for="mf-place">Lugar (opcional)</label><input id="mf-place" type="text" maxlength="60" placeholder="Pabellón…" autocomplete="off"></div>
+            <div class="field"><label for="mf-goalsfor">Goles a favor</label><input id="mf-goalsfor" type="number" min="0" max="99" inputmode="numeric" placeholder="—"></div>
+            <div class="field"><label for="mf-goalsagainst">Goles en contra</label><input id="mf-goalsagainst" type="number" min="0" max="99" inputmode="numeric" placeholder="—"></div>
+            <div class="field wide"><label for="mf-notes">Notas</label><textarea id="mf-notes" maxlength="300" placeholder="Ej.: rival fuerte en el pívot, llevar equipación azul…"></textarea></div>
+          </div>
+          <p class="hint" style="margin-top:10px">Deja los goles en blanco si el partido aún no se ha jugado.</p>
+          <div class="form-error" id="match-form-error" role="alert"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="match-form-save">Guardar partido</button>
+            <button type="button" class="btn" id="match-form-cancel">Cancelar</button>
+          </div>
+        </form>
+
+        <div id="matches-list" class="session-list"></div>
+        <div id="matches-empty" class="empty hidden">
+          <h3>Sin partidos</h3>
+          <p>Crea el primer partido para convocar jugadores y registrar el resultado.</p>
+          <div class="row"><button class="btn primary" data-open-match>+ Nuevo partido</button></div>
+        </div>
+      </div>
+
+      <div class="panel" id="match-detail-panel" style="margin-top:0">
+        <div id="match-detail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ESTADÍSTICAS ============ -->
+  <section id="view-estadisticas" class="hidden">
+    <div class="panel" style="margin-top:18px">
+      <h2>El equipo en números</h2>
+      <p class="hint">Solo cuentan los partidos con resultado registrado.</p>
+      <div class="stats" id="team-stats" style="margin-top:6px"></div>
+    </div>
+
+    <div class="panel">
+      <h2>⚽ Goleadores</h2>
+      <p class="hint">Clasificación interna por goles; a igualdad, manda quien más asistencias lleve.</p>
+      <ol class="rank-list" id="scorers-list"></ol>
+      <div id="scorers-empty" class="empty hidden">
+        <h3>Aún sin goles</h3>
+        <p>Cuando registres goles en un partido, aquí aparecerá la clasificación de goleadores.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Estadísticas por jugador</h2>
+      <p class="hint">PJ = partidos con minutos jugados. La asistencia es la de los entrenamientos.</p>
+      <table class="gen-table" id="player-stats-table">
+        <thead><tr>
+          <th>Jugador</th><th class="num">Conv.</th><th class="num">PJ</th><th class="num">⚽ Goles</th>
+          <th class="num">Asist.</th><th class="num">▨ Amar.</th><th class="num">▩ Rojas</th>
+          <th class="num">Min.</th><th class="num">Asist. entrenos</th>
+        </tr></thead>
+        <tbody id="player-stats-tbody"></tbody>
+      </table>
+      <div id="player-stats-empty" class="empty hidden">
+        <h3>Sin jugadores</h3>
+        <p>Añade jugadores en la plantilla y sus números aparecerán aquí.</p>
+        <div class="row"><button class="btn primary" data-goto-plantilla>Ir a la plantilla</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIZARRA ============ -->
+  <section id="view-pizarra" class="hidden">
+    <div class="panel" style="margin-top:18px">
+      <h2>Pizarra táctica</h2>
+      <p class="hint">Arrastra las fichas con el ratón o el dedo. Con «Flecha» o «Línea» dibuja sobre el campo. Atacamos hacia la derecha.</p>
+
+      <div class="board-tools" role="group" aria-label="Herramienta">
+        <div class="seg">
+          <button class="tool-btn" data-tool="mover" aria-pressed="true">✋ Mover fichas</button>
+          <button class="tool-btn" data-tool="flecha" aria-pressed="false">➜ Flecha</button>
+          <button class="tool-btn" data-tool="linea" aria-pressed="false">┄ Línea</button>
+        </div>
+        <button class="btn small" id="board-undo">↩ Deshacer trazo</button>
+        <button class="btn small" id="board-clear-strokes">Borrar trazos</button>
+        <button class="btn small danger" id="board-reset">Reiniciar pizarra</button>
+      </div>
+
+      <div class="board-wrap">
+        <svg id="court" viewBox="0 0 1000 500" role="img" aria-label="Campo de fútbol sala con fichas arrastrables">
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L8,3 L0,6 Z" fill="#f5b921"></path>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="1000" height="500" fill="#166b52"></rect>
+          <rect x="25" y="25" width="950" height="450" fill="none" stroke="#ffffff" stroke-width="3"></rect>
+          <line x1="500" y1="25" x2="500" y2="475" stroke="#ffffff" stroke-width="3"></line>
+          <circle cx="500" cy="250" r="75" fill="none" stroke="#ffffff" stroke-width="3"></circle>
+          <circle cx="500" cy="250" r="5" fill="#ffffff"></circle>
+          <path d="M25,100 A150,150 0 0 1 25,400" fill="none" stroke="#ffffff" stroke-width="3"></path>
+          <path d="M975,100 A150,150 0 0 0 975,400" fill="none" stroke="#ffffff" stroke-width="3"></path>
+          <circle cx="175" cy="250" r="5" fill="#ffffff"></circle>
+          <circle cx="825" cy="250" r="5" fill="#ffffff"></circle>
+          <circle cx="275" cy="250" r="5" fill="#ffffff"></circle>
+          <circle cx="725" cy="250" r="5" fill="#ffffff"></circle>
+          <rect x="8" y="205" width="17" height="90" fill="#ffffff" stroke="#0b3d2e" stroke-width="2"></rect>
+          <rect x="975" y="205" width="17" height="90" fill="#ffffff" stroke="#0b3d2e" stroke-width="2"></rect>
+          <g id="board-strokes"></g>
+          <g id="board-tokens"></g>
+        </svg>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><span class="sw" style="width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #00736f"></span>Nosotros (círculo)</span>
+        <span><span class="sw" style="width:16px;height:16px;border-radius:4px;background:#17456e;border:2px solid #fff"></span>Rival (cuadrado)</span>
+        <span><span class="sw" style="width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #111"></span>Balón</span>
+        <span>➜ flecha = movimiento o pase · ┄ línea = trayectoria</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="field">
+          <label for="board-player-select">Añadir jugador de la plantilla</label>
+          <select id="board-player-select"></select>
+        </div>
+        <button class="btn" id="board-add-player">+ Añadir al campo</button>
+        <button class="btn" id="board-add-generic">+ Ficha nuestra</button>
+        <button class="btn" id="board-add-rival">+ Ficha rival</button>
+        <button class="btn" id="board-add-ball">+ Balón</button>
+        <button class="btn danger" id="board-delete-token" disabled>✕ Quitar ficha elegida</button>
+      </div>
+      <div id="board-selected-info" style="margin-top:8px;font-weight:700" aria-live="polite"></div>
+
+      <div class="toolbar">
+        <div class="count" style="padding-bottom:0">Formaciones:</div>
+        <button class="btn small" data-formation="1-2-1">1-2-1</button>
+        <button class="btn small" data-formation="3-1">3-1</button>
+        <button class="btn small" data-formation="2-2">2-2</button>
+        <button class="btn small" data-formation="4-0">4-0</button>
+      </div>
+    </div>
+
+    <form class="panel" id="play-form" novalidate>
+      <h2 id="play-form-title">Guardar jugada</h2>
+      <div class="form-grid">
+        <div class="field"><label for="play-name">Nombre de la jugada *</label><input id="play-name" type="text" maxlength="60" placeholder="Ej.: Salida 3-1 por banda" autocomplete="off"></div>
+        <div class="field wide"><label for="play-notes">Notas</label><textarea id="play-notes" maxlength="300" placeholder="Ej.: el cierre fija, el ala rompe al segundo palo…"></textarea></div>
+      </div>
+      <div class="form-error" id="play-form-error" role="alert"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="play-save">Guardar jugada</button>
+        <button type="button" class="btn amber" id="board-export-png">⬇ Exportar imagen PNG</button>
+      </div>
+    </form>
+
+    <div class="panel">
+      <h2>Jugadas guardadas</h2>
+      <p class="hint">Carga una jugada para verla y ajustarla, duplícala para hacer variantes o bórrala.</p>
+      <div id="plays-list" class="play-list"></div>
+      <div id="plays-empty" class="empty hidden">
+        <h3>Sin jugadas guardadas</h3>
+        <p>Coloca las fichas, dibuja los movimientos y guarda tu primera jugada con el formulario de arriba.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MULTAS ============ -->
+  <section id="view-multas" class="hidden">
+    <div class="totals-row" id="fines-totals"></div>
+    <div class="toolbar">
+      <div class="field narrow">
+        <label for="fine-filter">Mostrar</label>
+        <select id="fine-filter">
+          <option value="todas">Todas</option>
+          <option value="pendiente">◷ Pendientes</option>
+          <option value="pagada">✓ Pagadas</option>
+        </select>
+      </div>
+      <div class="count" id="fine-count" aria-live="polite"></div>
+      <button class="btn primary" id="btn-add-fine">+ Nueva multa</button>
+    </div>
+
+    <form class="panel hidden" id="fine-form" novalidate>
+      <h2 id="fine-form-title">Nueva multa</h2>
+      <div class="form-grid">
+        <div class="field"><label for="ff-player">Jugador *</label><select id="ff-player"></select></div>
+        <div class="field"><label for="ff-concept">Concepto *</label><input id="ff-concept" type="text" maxlength="80" placeholder="Ej.: llegar tarde, no avisar…" autocomplete="off"></div>
+        <div class="field"><label for="ff-amount">Importe (€) *</label><input id="ff-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="5,00"></div>
+        <div class="field"><label for="ff-date">Fecha *</label><input id="ff-date" type="date" required></div>
+        <div class="field"><label for="ff-status">Estado</label>
+          <select id="ff-status"><option value="pendiente">◷ Pendiente</option><option value="pagada">✓ Pagada</option></select>
+        </div>
+        <div class="field wide"><label for="ff-notes">Notas</label><textarea id="ff-notes" maxlength="300"></textarea></div>
+      </div>
+      <div class="form-error" id="fine-form-error" role="alert"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="fine-form-save">Guardar multa</button>
+        <button type="button" class="btn" id="fine-form-cancel">Cancelar</button>
+      </div>
+    </form>
+
+    <div class="panel" id="fines-by-player-panel">
+      <h2>Pendiente por jugador</h2>
+      <div id="fines-by-player" class="chips" style="margin-bottom:0"></div>
+    </div>
+
+    <div id="fines-list" class="cards"></div>
+    <div id="fines-empty" class="empty hidden">
+      <h3>Sin multas</h3>
+      <p>No hay multas con ese filtro. Cuando pongas una, aparecerá aquí con su estado.</p>
+      <div class="row"><button class="btn primary" data-open-fine>+ Nueva multa</button></div>
+    </div>
+  </section>
+
+  <!-- ============ LESIONES ============ -->
+  <section id="view-lesiones" class="hidden">
+    <div class="toolbar">
+      <div class="field narrow">
+        <label for="injury-filter">Mostrar</label>
+        <select id="injury-filter">
+          <option value="todas">Todas</option>
+          <option value="activa">✚ Activas</option>
+          <option value="recuperado">✓ Recuperados</option>
+        </select>
+      </div>
+      <div class="count" id="injury-count" aria-live="polite"></div>
+      <button class="btn primary" id="btn-add-injury">+ Registrar lesión</button>
+    </div>
+
+    <form class="panel hidden" id="injury-form" novalidate>
+      <h2 id="injury-form-title">Registrar lesión</h2>
+      <div class="form-grid">
+        <div class="field"><label for="inf-player">Jugador *</label><select id="inf-player"></select></div>
+        <div class="field"><label for="inf-type">Tipo / zona *</label><input id="inf-type" type="text" maxlength="80" placeholder="Ej.: esguince tobillo derecho" autocomplete="off"></div>
+        <div class="field"><label for="inf-start">Fecha de inicio *</label><input id="inf-start" type="date" required></div>
+        <div class="field"><label for="inf-return">Vuelta estimada</label><input id="inf-return" type="date"></div>
+        <div class="field"><label for="inf-status">Estado</label>
+          <select id="inf-status"><option value="activa">✚ Activa</option><option value="recuperado">✓ Recuperado</option></select>
+        </div>
+        <div class="field wide"><label for="inf-notes">Notas</label><textarea id="inf-notes" maxlength="300" placeholder="Ej.: fisio los martes, sin contacto hasta la vuelta…"></textarea></div>
+      </div>
+      <div class="form-error" id="injury-form-error" role="alert"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="injury-form-save">Guardar lesión</button>
+        <button type="button" class="btn" id="injury-form-cancel">Cancelar</button>
+      </div>
+    </form>
+
+    <div id="injuries-list" class="cards"></div>
+    <div id="injuries-empty" class="empty hidden">
+      <h3>Sin lesiones</h3>
+      <p>No hay lesiones con ese filtro. Ojalá siga así; si cae alguien, regístralo aquí.</p>
+      <div class="row"><button class="btn primary" data-open-injury>+ Registrar lesión</button></div>
+    </div>
+  </section>
+
+  <!-- ============ DATOS ============ -->
+  <section id="view-datos" class="hidden">
+    <div class="data-grid">
+      <div class="data-card">
+        <h3>⬇ Exportar copia</h3>
+        <p>Descarga un archivo JSON con todo: equipo, plantilla, asistencia, partidos, jugadas, multas y lesiones.</p>
+        <button class="btn primary" id="btn-export">Exportar JSON</button>
+      </div>
+      <div class="data-card">
+        <h3>⬆ Importar copia</h3>
+        <p>Restaura una copia exportada antes. Sustituye los datos actuales; te pedirá confirmación enseñándote qué contiene.</p>
+        <button class="btn" id="btn-import">Elegir archivo JSON</button>
+        <input type="file" id="import-file" accept="application/json,.json" class="hidden" aria-label="Archivo JSON a importar">
+      </div>
+      <div class="data-card">
+        <h3>◐ Equipo de ejemplo</h3>
+        <p>Carga un equipo completo de prueba —jugadores, sesiones, partidos, una jugada, multas y una lesión— para trastear. Es opcional y se puede borrar entero después.</p>
+        <button class="btn" id="btn-example-2">Cargar ejemplo</button>
+      </div>
+      <div class="data-card">
+        <h3>✕ Borrar datos</h3>
+        <p>Elimina todos los datos de este navegador. Exporta antes una copia si quieres conservarlos.</p>
+        <button class="btn danger" id="btn-wipe">Borrar todos los datos</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Dónde se guardan</h2>
+      <p class="hint" style="margin-bottom:0">Los datos se guardan en este navegador (localStorage), así que persisten al recargar en este mismo dispositivo. No se envían a ningún servidor. Si cambias de móvil u ordenador, lleva tu copia JSON exportada e impórtala allí.</p>
+    </div>
+  </section>
+
+  <footer>Futsal Tactical Web · Tu equipo, en tu navegador</footer>
+</main>
+
+<div class="modal-back" id="modal-back" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title">Confirmar</h3>
+    <p id="modal-text"></p>
+    <div class="row">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "futsal-tactical-web-v1";
+  var POSITIONS = ["Portero","Cierre","Ala","Pívot","Universal"];
+  var STATUSES = [
+    {id:"presente",    label:"Presente",    icon:"✓"},
+    {id:"retraso",     label:"Retraso",     icon:"◷"},
+    {id:"ausente",     label:"Ausente",     icon:"✕"},
+    {id:"justificado", label:"Justificado", icon:"▤"}
+  ];
+
+  function emptyData(){
+    return {
+      version: 1,
+      team: { name: "Mi equipo" },
+      players: [],
+      sessions: [],
+      modules: { matches: [], plays: [], fines: [], injuries: [] }
+    };
+  }
+  function uid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,9);
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function norm(s){
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+
+  /* ---------- Carga / guardado ---------- */
+  function sanitize(raw){
+    var d = emptyData();
+    function validId(v){ return typeof v === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(v); }
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.team && typeof raw.team.name === "string" && raw.team.name.trim())
+      d.team.name = raw.team.name.trim().slice(0,60);
+    if (!Array.isArray(raw.players) || !Array.isArray(raw.sessions)) return null;
+    var seen = {};
+    raw.players.forEach(function(p){
+      if (!p || typeof p.name !== "string" || !p.name.trim()) return;
+      var id = (validId(p.id) && !seen[p.id]) ? p.id : uid();
+      seen[id] = true;
+      var dorsal = parseInt(p.dorsal, 10);
+      d.players.push({
+        id: id,
+        name: p.name.trim().slice(0,60),
+        dorsal: (dorsal >= 1 && dorsal <= 99) ? dorsal : null,
+        position: POSITIONS.indexOf(p.position) >= 0 ? p.position : "Universal",
+        phone: typeof p.phone === "string" ? p.phone.slice(0,20) : "",
+        notes: typeof p.notes === "string" ? p.notes.slice(0,300) : ""
+      });
+    });
+    var playerIds = {};
+    d.players.forEach(function(p){ playerIds[p.id] = true; });
+    var seenS = {};
+    raw.sessions.forEach(function(s){
+      if (!s || typeof s.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) return;
+      var id = (validId(s.id) && !seenS[s.id]) ? s.id : uid();
+      seenS[id] = true;
+      var att = {};
+      if (s.attendance && typeof s.attendance === "object"){
+        Object.keys(s.attendance).forEach(function(pid){
+          var st = s.attendance[pid];
+          if (playerIds[pid] && STATUSES.some(function(x){ return x.id === st; })) att[pid] = st;
+        });
+      }
+      d.sessions.push({
+        id: id,
+        date: s.date,
+        time: (typeof s.time === "string" && /^\d{2}:\d{2}$/.test(s.time)) ? s.time : "19:00",
+        title: (typeof s.title === "string" && s.title.trim()) ? s.title.trim().slice(0,60) : "Entrenamiento",
+        place: typeof s.place === "string" ? s.place.slice(0,60) : "",
+        attendance: att
+      });
+    });
+    var mod = (raw.modules && typeof raw.modules === "object") ? raw.modules : {};
+    function clampInt(v, min, max, dflt){
+      var n = parseInt(v, 10);
+      if (isNaN(n)) return dflt;
+      return Math.max(min, Math.min(max, n));
+    }
+    function str(v, max){ return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+    function validDate(v){ return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v); }
+    if (Array.isArray(mod.matches)){
+      var seenM = {};
+      mod.matches.forEach(function(m){
+        if (!m || !validDate(m.date)) return;
+        var id = (validId(m.id) && !seenM[m.id]) ? m.id : uid();
+        seenM[id] = true;
+        var called = [];
+        if (Array.isArray(m.calledUp)) m.calledUp.forEach(function(pid){
+          if (playerIds[pid] && called.indexOf(pid) < 0) called.push(pid);
+        });
+        var stats = {};
+        if (m.stats && typeof m.stats === "object"){
+          Object.keys(m.stats).forEach(function(pid){
+            if (!playerIds[pid] || !m.stats[pid] || typeof m.stats[pid] !== "object") return;
+            var st = m.stats[pid];
+            stats[pid] = {
+              goals: clampInt(st.goals, 0, 99, 0),
+              assists: clampInt(st.assists, 0, 99, 0),
+              yellow: clampInt(st.yellow, 0, 9, 0),
+              red: clampInt(st.red, 0, 9, 0),
+              minutes: clampInt(st.minutes, 0, 200, 0)
+            };
+          });
+        }
+        var gf = (m.goalsFor === null || m.goalsFor === undefined || m.goalsFor === "") ? null : clampInt(m.goalsFor, 0, 99, null);
+        var ga = (m.goalsAgainst === null || m.goalsAgainst === undefined || m.goalsAgainst === "") ? null : clampInt(m.goalsAgainst, 0, 99, null);
+        if (gf === null || ga === null){ gf = null; ga = null; }
+        d.modules.matches.push({
+          id: id, date: m.date,
+          time: (typeof m.time === "string" && /^\d{2}:\d{2}$/.test(m.time)) ? m.time : "18:00",
+          opponent: str(m.opponent, 60) || "Rival",
+          homeAway: m.homeAway === "fuera" ? "fuera" : "casa",
+          competition: str(m.competition, 60),
+          place: str(m.place, 60),
+          goalsFor: gf, goalsAgainst: ga,
+          calledUp: called, stats: stats,
+          notes: str(m.notes, 300)
+        });
+      });
+    }
+    if (Array.isArray(mod.plays)){
+      var seenP = {};
+      mod.plays.forEach(function(pl){
+        if (!pl || typeof pl.name !== "string" || !pl.name.trim()) return;
+        var id = (validId(pl.id) && !seenP[pl.id]) ? pl.id : uid();
+        seenP[id] = true;
+        var tokens = [];
+        if (Array.isArray(pl.tokens)) pl.tokens.slice(0, 40).forEach(function(t){
+          if (!t || ["own","rival","ball"].indexOf(t.type) < 0) return;
+          tokens.push({
+            id: (validId(t.id)) ? t.id : uid(),
+            type: t.type,
+            x: Math.max(15, Math.min(985, Number(t.x) || 500)),
+            y: Math.max(15, Math.min(485, Number(t.y) || 250)),
+            label: str(t.label, 4),
+            name: str(t.name, 30),
+            playerId: (typeof t.playerId === "string" && playerIds[t.playerId]) ? t.playerId : null
+          });
+        });
+        var strokes = [];
+        if (Array.isArray(pl.strokes)) pl.strokes.slice(0, 100).forEach(function(st){
+          if (!st || !Array.isArray(st.points) || st.points.length < 2) return;
+          var pts = [];
+          st.points.slice(0, 500).forEach(function(pt){
+            if (Array.isArray(pt) && pt.length >= 2 && isFinite(Number(pt[0])) && isFinite(Number(pt[1])))
+              pts.push([Math.max(0, Math.min(1000, Number(pt[0]))), Math.max(0, Math.min(500, Number(pt[1])))]);
+          });
+          if (pts.length >= 2) strokes.push({ kind: st.kind === "linea" ? "linea" : "flecha", points: pts });
+        });
+        d.modules.plays.push({ id: id, name: pl.name.trim().slice(0,60), notes: str(pl.notes, 300), tokens: tokens, strokes: strokes });
+      });
+    }
+    if (Array.isArray(mod.fines)){
+      var seenF = {};
+      mod.fines.forEach(function(f){
+        if (!f || !playerIds[f.playerId] || !validDate(f.date)) return;
+        var amount = Math.round((Number(f.amount) || 0) * 100) / 100;
+        if (!(amount > 0) || amount > 100000) return;
+        var id = (validId(f.id) && !seenF[f.id]) ? f.id : uid();
+        seenF[id] = true;
+        d.modules.fines.push({
+          id: id, playerId: f.playerId,
+          concept: str(f.concept, 80) || "Multa",
+          amount: amount, date: f.date,
+          status: f.status === "pagada" ? "pagada" : "pendiente",
+          notes: str(f.notes, 300)
+        });
+      });
+    }
+    if (Array.isArray(mod.injuries)){
+      var seenI = {};
+      mod.injuries.forEach(function(inj){
+        if (!inj || !playerIds[inj.playerId] || !validDate(inj.start)) return;
+        var id = (validId(inj.id) && !seenI[inj.id]) ? inj.id : uid();
+        seenI[id] = true;
+        d.modules.injuries.push({
+          id: id, playerId: inj.playerId,
+          type: str(inj.type, 80) || "Lesión",
+          start: inj.start,
+          returnDate: validDate(inj.returnDate) ? inj.returnDate : "",
+          status: inj.status === "recuperado" ? "recuperado" : "activa",
+          notes: str(inj.notes, 300)
+        });
+      });
+    }
+    return d;
+  }
+
+  var data = emptyData();
+  try {
+    var stored = localStorage.getItem(STORAGE_KEY);
+    if (stored){
+      var parsed = sanitize(JSON.parse(stored));
+      if (parsed) data = parsed;
+    }
+  } catch(e){ /* almacenamiento no disponible: se trabaja en memoria */ }
+
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch(e){ toast("No se pudo guardar en este navegador"); }
+  }
+
+  /* ---------- Estado de la interfaz ---------- */
+  var view = "resumen";
+  var editingPlayerId = null;
+  var editingSessionId = null;
+  var selectedSessionId = null;
+  var modalCallback = null;
+  var pendingImport = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._h);
+    toast._h = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function confirmModal(title, text, okLabel, cb){
+    $("modal-title").textContent = title;
+    $("modal-text").textContent = text;
+    $("modal-ok").textContent = okLabel || "Confirmar";
+    modalCallback = cb;
+    $("modal-back").classList.add("show");
+    $("modal-cancel").focus();
+  }
+  function closeModal(){
+    $("modal-back").classList.remove("show");
+    modalCallback = null;
+  }
+  $("modal-cancel").addEventListener("click", closeModal);
+  $("modal-back").addEventListener("click", function(e){ if (e.target === this) closeModal(); });
+  $("modal-ok").addEventListener("click", function(){
+    var cb = modalCallback;
+    closeModal();
+    if (cb) cb();
+  });
+
+  /* ---------- Cálculos de asistencia ---------- */
+  function playerCounts(playerId, sessions){
+    var c = {presente:0, retraso:0, ausente:0, justificado:0, marcadas:0};
+    sessions.forEach(function(s){
+      var st = s.attendance[playerId];
+      if (st && c.hasOwnProperty(st)){ c[st]++; c.marcadas++; }
+    });
+    var denom = c.marcadas - c.justificado;
+    c.pct = denom > 0 ? Math.round(((c.presente + c.retraso) / denom) * 100) : null;
+    return c;
+  }
+  function overallPct(){
+    var num = 0, den = 0;
+    data.sessions.forEach(function(s){
+      Object.keys(s.attendance).forEach(function(pid){
+        var st = s.attendance[pid];
+        if (st === "justificado") return;
+        den++;
+        if (st === "presente" || st === "retraso") num++;
+      });
+    });
+    return den > 0 ? Math.round((num / den) * 100) : null;
+  }
+  function sortedSessions(){
+    return data.sessions.slice().sort(function(a,b){
+      return (b.date + b.time).localeCompare(a.date + a.time);
+    });
+  }
+  function fmtDate(iso){
+    var p = iso.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    return d.toLocaleDateString("es-ES", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
+  }
+  function todayIso(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  /* ---------- Navegación ---------- */
+  function showView(v){
+    view = v;
+    ["resumen","plantilla","asistencia","partidos","estadisticas","pizarra","multas","lesiones","datos"].forEach(function(name){
+      $("view-" + name).classList.toggle("hidden", name !== v);
+    });
+    document.querySelectorAll("nav.tabs button").forEach(function(b){
+      b.setAttribute("aria-selected", b.dataset.view === v ? "true" : "false");
+    });
+    window.scrollTo({top:0});
+  }
+  document.querySelectorAll("nav.tabs button").forEach(function(b){
+    b.addEventListener("click", function(){ showView(b.dataset.view); });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){
+      showView(b.dataset.goto);
+      if (b.hasAttribute("data-open-player")) openPlayerForm(null);
+      if (b.hasAttribute("data-open-session")) openSessionForm(null);
+      if (b.hasAttribute("data-open-match")) openMatchForm(null);
+      if (b.hasAttribute("data-open-fine")) openFineForm(null);
+      if (b.hasAttribute("data-open-injury")) openInjuryForm(null);
+    });
+  });
+
+  /* ---------- Resumen ---------- */
+  function renderSummary(){
+    $("team-name-display").textContent = data.team.name;
+    if (document.activeElement !== $("team-name-input"))
+      $("team-name-input").value = data.team.name === "Mi equipo" ? "" : data.team.name;
+    $("stat-players").textContent = data.players.length;
+    var byPos = {};
+    data.players.forEach(function(p){ byPos[p.position] = (byPos[p.position]||0) + 1; });
+    $("stat-positions").textContent = data.players.length
+      ? POSITIONS.filter(function(p){ return byPos[p]; }).map(function(p){ return byPos[p] + " " + p.toLowerCase() + (byPos[p] > 1 ? "s" : ""); }).join(" · ")
+      : "Añade tu primer jugador";
+    $("stat-players-lbl").textContent = data.players.length === 1 ? "Jugador en plantilla" : "Jugadores en plantilla";
+    $("stat-sessions").textContent = data.sessions.length;
+    $("stat-sessions-lbl").textContent = data.sessions.length === 1 ? "Sesión registrada" : "Sesiones registradas";
+    var today = todayIso();
+    var upcoming = data.sessions.filter(function(s){ return s.date >= today; })
+      .sort(function(a,b){ return (a.date + a.time).localeCompare(b.date + b.time); })[0];
+    $("stat-next").textContent = upcoming
+      ? "Próxima: " + fmtDate(upcoming.date) + " · " + upcoming.time
+      : (data.sessions.length ? "Sin sesiones próximas" : "Crea la primera sesión");
+    var pct = overallPct();
+    $("stat-attendance").textContent = pct === null ? "—" : pct + " %";
+    var played = data.modules.matches.filter(function(m){ return m.goalsFor !== null; });
+    var wins = played.filter(function(m){ return m.goalsFor > m.goalsAgainst; }).length;
+    var draws = played.filter(function(m){ return m.goalsFor === m.goalsAgainst; }).length;
+    var losses = played.length - wins - draws;
+    $("stat-matches").textContent = played.length;
+    var nextMatch = data.modules.matches.filter(function(m){ return m.goalsFor === null && m.date >= today; })
+      .sort(function(a,b){ return (a.date + a.time).localeCompare(b.date + b.time); })[0];
+    $("stat-record").textContent = (played.length
+        ? wins + "V · " + draws + "E · " + losses + "D"
+        : "Sin resultados aún") +
+      (nextMatch ? " — Próximo: " + nextMatch.opponent + ", " + fmtDate(nextMatch.date) : "");
+    var pendingFines = data.modules.fines.filter(function(f){ return f.status === "pendiente"; });
+    var pendingTotal = pendingFines.reduce(function(a,f){ return a + f.amount; }, 0);
+    $("stat-fines").textContent = fmtMoney(pendingTotal);
+    $("stat-fines-sub").textContent = pendingFines.length
+      ? pendingFines.length + (pendingFines.length === 1 ? " multa por cobrar" : " multas por cobrar")
+      : "Nada por cobrar ✓";
+    var injured = data.modules.injuries.filter(function(i){ return i.status === "activa"; });
+    $("stat-injured").textContent = injured.length;
+    $("stat-injured-sub").textContent = injured.length
+      ? injured.map(function(i){ var pl = playerById(i.playerId); return pl ? pl.name : ""; }).filter(Boolean).join(", ")
+      : "Todos disponibles ✓";
+  }
+  $("team-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("team-name-input").value.trim();
+    if (!name){ toast("Escribe un nombre para el equipo"); return; }
+    data.team.name = name.slice(0,60);
+    save(); renderSummary();
+    toast("Nombre del equipo guardado ✓");
+  });
+
+  /* ---------- Plantilla ---------- */
+  function visiblePlayers(){
+    var q = norm($("player-search").value.trim());
+    var list = data.players.filter(function(p){
+      if (!q) return true;
+      var hay = norm(p.name + " " + p.position + " " + (p.dorsal || "") + " " + p.phone + " " + p.notes);
+      return hay.indexOf(q) >= 0;
+    });
+    var mode = $("player-sort").value;
+    list.sort(function(a,b){
+      if (mode === "nombre") return a.name.localeCompare(b.name, "es");
+      if (mode === "posicion"){
+        var d = POSITIONS.indexOf(a.position) - POSITIONS.indexOf(b.position);
+        return d !== 0 ? d : a.name.localeCompare(b.name, "es");
+      }
+      if (mode === "asistencia"){
+        var pa = playerCounts(a.id, data.sessions).pct;
+        var pb = playerCounts(b.id, data.sessions).pct;
+        if (pa === null && pb === null) return a.name.localeCompare(b.name, "es");
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return pb - pa;
+      }
+      var da = a.dorsal === null ? 999 : a.dorsal;
+      var db = b.dorsal === null ? 999 : b.dorsal;
+      return da !== db ? da - db : a.name.localeCompare(b.name, "es");
+    });
+    return list;
+  }
+
+  function renderPlayers(){
+    var list = visiblePlayers();
+    var total = data.players.length;
+    $("player-count").textContent = total === 0 ? "" :
+      (list.length === total ? total + (total === 1 ? " jugador" : " jugadores")
+                             : list.length + " de " + total + " jugadores");
+    $("players-empty").classList.toggle("hidden", total !== 0);
+    $("players-noresults").classList.toggle("hidden", !(total > 0 && list.length === 0));
+    $("players-list").innerHTML = list.map(function(p){
+      var c = playerCounts(p.id, data.sessions);
+      var att = c.pct === null
+        ? '<span>Asistencia: sin datos aún</span>'
+        : '<span>Asistencia ' + c.pct + ' %</span><span class="bar" aria-hidden="true"><div style="width:' + c.pct + '%"></div></span>';
+      var meta = "";
+      if (p.phone) meta += '<span>☎ <a href="tel:' + esc(p.phone.replace(/\s+/g,"")) + '">' + esc(p.phone) + '</a></span>';
+      if (p.notes) meta += '<span>▤ ' + esc(p.notes) + '</span>';
+      return '<article class="player">' +
+        '<div class="player-head">' +
+          '<div class="dorsal" aria-label="Dorsal ' + (p.dorsal === null ? "sin asignar" : p.dorsal) + '">' + (p.dorsal === null ? "–" : p.dorsal) + '</div>' +
+          '<div><div class="player-name">' + esc(p.name) + '</div>' +
+          '<span class="pos-chip">' + esc(p.position) + '</span>' +
+          (activeInjuryFor(p.id)
+            ? '<br><span class="injury-badge">✚ Lesionado: ' + esc(activeInjuryFor(p.id).type) +
+              (activeInjuryFor(p.id).returnDate ? ' · vuelta ' + esc(fmtDate(activeInjuryFor(p.id).returnDate)) : '') + '</span>'
+            : '') +
+          '</div>' +
+        '</div>' +
+        (meta ? '<div class="player-meta">' + meta + '</div>' : '') +
+        '<div class="player-att">' + att + '</div>' +
+        '<div class="player-actions">' +
+          '<button class="btn small" data-edit-player="' + p.id + '">✎ Editar</button>' +
+          '<button class="btn small danger" data-delete-player="' + p.id + '">✕ Borrar</button>' +
+        '</div></article>';
+    }).join("");
+    document.querySelectorAll("[data-edit-player]").forEach(function(b){
+      b.addEventListener("click", function(){ openPlayerForm(b.dataset.editPlayer); });
+    });
+    document.querySelectorAll("[data-delete-player]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = data.players.find(function(x){ return x.id === b.dataset.deletePlayer; });
+        if (!p) return;
+        confirmModal("Borrar jugador",
+          "Se borrará a " + p.name + " de la plantilla, su asistencia, sus estadísticas de partidos, sus multas y sus lesiones. Esta acción no se puede deshacer.",
+          "Sí, borrar", function(){
+            data.players = data.players.filter(function(x){ return x.id !== p.id; });
+            data.sessions.forEach(function(s){ delete s.attendance[p.id]; });
+            data.modules.matches.forEach(function(m){
+              m.calledUp = m.calledUp.filter(function(pid){ return pid !== p.id; });
+              delete m.stats[p.id];
+            });
+            data.modules.fines = data.modules.fines.filter(function(f){ return f.playerId !== p.id; });
+            data.modules.injuries = data.modules.injuries.filter(function(i){ return i.playerId !== p.id; });
+            if (editingPlayerId === p.id) closePlayerForm();
+            save(); renderAll();
+            toast(p.name + " borrado");
+          });
+      });
+    });
+  }
+
+  function openPlayerForm(id){
+    editingPlayerId = id;
+    var p = id ? data.players.find(function(x){ return x.id === id; }) : null;
+    $("player-form-title").textContent = p ? "Editar jugador" : "Nuevo jugador";
+    $("player-form-save").textContent = p ? "Guardar cambios" : "Guardar jugador";
+    $("pf-name").value = p ? p.name : "";
+    $("pf-dorsal").value = p && p.dorsal !== null ? p.dorsal : "";
+    $("pf-position").value = p ? p.position : "Ala";
+    $("pf-phone").value = p ? p.phone : "";
+    $("pf-notes").value = p ? p.notes : "";
+    $("player-form-error").classList.remove("show");
+    $("player-form").classList.remove("hidden");
+    $("player-form").scrollIntoView({behavior:"smooth", block:"start"});
+    $("pf-name").focus();
+  }
+  function closePlayerForm(){
+    editingPlayerId = null;
+    $("player-form").classList.add("hidden");
+  }
+  $("btn-add-player").addEventListener("click", function(){ openPlayerForm(null); });
+  document.querySelectorAll("[data-open-player]").forEach(function(b){
+    if (b.hasAttribute("data-goto")) return;
+    b.addEventListener("click", function(){ openPlayerForm(null); });
+  });
+  $("player-form-cancel").addEventListener("click", closePlayerForm);
+  $("player-search").addEventListener("input", renderPlayers);
+  $("player-sort").addEventListener("change", renderPlayers);
+
+  $("player-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("player-form-error");
+    function fail(msg){ err.textContent = "⚠ " + msg; err.classList.add("show"); }
+    var name = $("pf-name").value.trim();
+    if (!name) return fail("El nombre es obligatorio.");
+    var dorsalRaw = $("pf-dorsal").value.trim();
+    var dorsal = dorsalRaw === "" ? null : parseInt(dorsalRaw, 10);
+    if (dorsal !== null && (isNaN(dorsal) || dorsal < 1 || dorsal > 99))
+      return fail("El dorsal debe ser un número entre 1 y 99, o dejarse vacío.");
+    if (dorsal !== null){
+      var clash = data.players.find(function(p){ return p.dorsal === dorsal && p.id !== editingPlayerId; });
+      if (clash) return fail("El dorsal " + dorsal + " ya lo lleva " + clash.name + ".");
+    }
+    var fields = {
+      name: name.slice(0,60),
+      dorsal: dorsal,
+      position: $("pf-position").value,
+      phone: $("pf-phone").value.trim().slice(0,20),
+      notes: $("pf-notes").value.trim().slice(0,300)
+    };
+    if (editingPlayerId){
+      var p = data.players.find(function(x){ return x.id === editingPlayerId; });
+      if (p) Object.assign(p, fields);
+      toast("Jugador actualizado ✓");
+    } else {
+      fields.id = uid();
+      data.players.push(fields);
+      toast(name + " añadido a la plantilla ✓");
+    }
+    save(); closePlayerForm(); renderAll();
+  });
+
+  /* ---------- Sesiones y asistencia ---------- */
+  function sessionCounts(s){
+    var c = {presente:0, retraso:0, ausente:0, justificado:0, sinMarcar:0};
+    data.players.forEach(function(p){
+      var st = s.attendance[p.id];
+      if (st && c.hasOwnProperty(st)) c[st]++; else c.sinMarcar++;
+    });
+    return c;
+  }
+  function ensureSelectedSession(){
+    if (selectedSessionId && data.sessions.some(function(s){ return s.id === selectedSessionId; })) return;
+    var today = todayIso();
+    var upcoming = data.sessions.filter(function(s){ return s.date >= today; })
+      .sort(function(a,b){ return (a.date + a.time).localeCompare(b.date + b.time); })[0];
+    var latest = sortedSessions()[0];
+    selectedSessionId = upcoming ? upcoming.id : (latest ? latest.id : null);
+  }
+
+  function renderSessions(){
+    ensureSelectedSession();
+    var list = sortedSessions();
+    $("sessions-empty").classList.toggle("hidden", list.length !== 0);
+    $("sessions-list").innerHTML = list.map(function(s){
+      var c = sessionCounts(s);
+      return '<button class="session-item" data-session="' + s.id + '" aria-pressed="' + (s.id === selectedSessionId) + '">' +
+        '<span class="when">' + esc(fmtDate(s.date)) + ' · ' + esc(s.time) + '</span>' +
+        '<span class="what" style="display:block">' + esc(s.title) + (s.place ? ' — ' + esc(s.place) : '') + '</span>' +
+        '<span class="mini" style="display:block">✓ ' + c.presente + ' &nbsp;◷ ' + c.retraso + ' &nbsp;✕ ' + c.ausente + ' &nbsp;▤ ' + c.justificado +
+        (c.sinMarcar ? ' &nbsp;· ' + c.sinMarcar + ' sin marcar' : ' &nbsp;· lista completa') + '</span>' +
+      '</button>';
+    }).join("");
+    document.querySelectorAll("[data-session]").forEach(function(b){
+      b.addEventListener("click", function(){
+        selectedSessionId = b.dataset.session;
+        renderSessions(); renderMarking();
+      });
+    });
+  }
+
+  function renderMarking(){
+    var box = $("marking-content");
+    var s = data.sessions.find(function(x){ return x.id === selectedSessionId; });
+    if (!s){
+      box.innerHTML = '<h2>Pasar lista</h2><p class="hint" style="margin-bottom:0">Crea una sesión y selecciónala para marcar la asistencia de cada jugador con un toque.</p>';
+      return;
+    }
+    var c = sessionCounts(s);
+    var head = '<h2>' + esc(s.title) + '</h2>' +
+      '<p class="hint">' + esc(fmtDate(s.date)) + ' · ' + esc(s.time) + (s.place ? ' · ' + esc(s.place) : '') + '</p>' +
+      '<div class="chips">' +
+        '<span class="chip">✓ Presentes: ' + c.presente + '</span>' +
+        '<span class="chip">◷ Retrasos: ' + c.retraso + '</span>' +
+        '<span class="chip">✕ Ausentes: ' + c.ausente + '</span>' +
+        '<span class="chip">▤ Justificados: ' + c.justificado + '</span>' +
+        '<span class="chip">· Sin marcar: ' + c.sinMarcar + '</span>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px">' +
+        '<button class="btn small" id="mark-all-present">✓ Marcar todos presentes</button>' +
+        '<button class="btn small" id="mark-clear">Limpiar marcas</button>' +
+        '<button class="btn small" id="session-edit">✎ Editar sesión</button>' +
+        '<button class="btn small danger" id="session-delete">✕ Borrar sesión</button>' +
+      '</div>';
+    if (!data.players.length){
+      box.innerHTML = head + '<div class="empty"><h3>Sin jugadores</h3><p>Añade jugadores en la plantilla para poder pasar lista.</p>' +
+        '<div class="row"><button class="btn primary" id="goto-players">Ir a la plantilla</button></div></div>';
+      $("goto-players").addEventListener("click", function(){ showView("plantilla"); openPlayerForm(null); });
+    } else {
+      var players = data.players.slice().sort(function(a,b){
+        var da = a.dorsal === null ? 999 : a.dorsal;
+        var db = b.dorsal === null ? 999 : b.dorsal;
+        return da !== db ? da - db : a.name.localeCompare(b.name, "es");
+      });
+      box.innerHTML = head + players.map(function(p){
+        var current = s.attendance[p.id] || null;
+        var currentLabel = current
+          ? STATUSES.find(function(x){ return x.id === current; }).icon + " " +
+            STATUSES.find(function(x){ return x.id === current; }).label
+          : "· Sin marcar";
+        return '<div class="mark-row">' +
+          '<div class="mark-who"><span class="dorsal">' + (p.dorsal === null ? "–" : p.dorsal) + '</span>' +
+            '<span>' + esc(p.name) + ' <span class="pos">· ' + esc(p.position) + '</span></span>' +
+            '<span class="state-now">' + currentLabel + '</span></div>' +
+          '<div class="mark-btns" role="group" aria-label="Asistencia de ' + esc(p.name) + '">' +
+            STATUSES.map(function(st){
+              return '<button class="mark-btn" data-mark="' + p.id + '" data-status="' + st.id + '" aria-pressed="' + (current === st.id) + '">' +
+                '<span class="ic" aria-hidden="true">' + st.icon + '</span>' + st.label + '</button>';
+            }).join("") +
+          '</div></div>';
+      }).join("");
+      document.querySelectorAll("[data-mark]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var pid = b.dataset.mark, st = b.dataset.status;
+          if (s.attendance[pid] === st) delete s.attendance[pid];
+          else s.attendance[pid] = st;
+          save(); renderSessions(); renderMarking(); renderPeriodStats(); renderSummary(); renderPlayers();
+        });
+      });
+    }
+    $("mark-all-present").addEventListener("click", function(){
+      data.players.forEach(function(p){ s.attendance[p.id] = "presente"; });
+      save(); renderAll();
+      toast("Todos marcados presentes ✓");
+    });
+    $("mark-clear").addEventListener("click", function(){
+      s.attendance = {};
+      save(); renderAll();
+      toast("Marcas limpiadas");
+    });
+    $("session-edit").addEventListener("click", function(){ openSessionForm(s.id); });
+    $("session-delete").addEventListener("click", function(){
+      confirmModal("Borrar sesión",
+        "Se borrará la sesión del " + fmtDate(s.date) + " a las " + s.time + " con toda su asistencia. Esta acción no se puede deshacer.",
+        "Sí, borrar", function(){
+          data.sessions = data.sessions.filter(function(x){ return x.id !== s.id; });
+          selectedSessionId = null;
+          if (editingSessionId === s.id) closeSessionForm();
+          save(); renderAll();
+          toast("Sesión borrada");
+        });
+    });
+  }
+
+  function openSessionForm(id){
+    editingSessionId = id;
+    var s = id ? data.sessions.find(function(x){ return x.id === id; }) : null;
+    $("session-form-title").textContent = s ? "Editar sesión" : "Nueva sesión";
+    $("session-form-save").textContent = s ? "Guardar cambios" : "Guardar sesión";
+    $("sf-date").value = s ? s.date : todayIso();
+    $("sf-time").value = s ? s.time : "19:00";
+    $("sf-title").value = s ? s.title : "";
+    $("sf-place").value = s ? s.place : "";
+    $("session-form-error").classList.remove("show");
+    $("session-form").classList.remove("hidden");
+    $("session-form").scrollIntoView({behavior:"smooth", block:"start"});
+    $("sf-date").focus();
+  }
+  function closeSessionForm(){
+    editingSessionId = null;
+    $("session-form").classList.add("hidden");
+  }
+  $("btn-add-session").addEventListener("click", function(){ openSessionForm(null); });
+  document.querySelectorAll("[data-open-session]").forEach(function(b){
+    if (b.hasAttribute("data-goto")) return;
+    b.addEventListener("click", function(){ openSessionForm(null); });
+  });
+  $("session-form-cancel").addEventListener("click", closeSessionForm);
+
+  $("session-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("session-form-error");
+    function fail(msg){ err.textContent = "⚠ " + msg; err.classList.add("show"); }
+    var date = $("sf-date").value;
+    var time = $("sf-time").value;
+    if (!date) return fail("La fecha es obligatoria.");
+    if (!time) return fail("La hora es obligatoria.");
+    var fields = {
+      date: date, time: time,
+      title: $("sf-title").value.trim().slice(0,60) || "Entrenamiento",
+      place: $("sf-place").value.trim().slice(0,60)
+    };
+    if (editingSessionId){
+      var s = data.sessions.find(function(x){ return x.id === editingSessionId; });
+      if (s){ Object.assign(s, fields); selectedSessionId = s.id; }
+      toast("Sesión actualizada ✓");
+    } else {
+      fields.id = uid();
+      fields.attendance = {};
+      data.sessions.push(fields);
+      selectedSessionId = fields.id;
+      toast("Sesión creada ✓ Ahora pasa lista");
+    }
+    save(); closeSessionForm(); renderAll();
+  });
+
+  /* ---------- Porcentajes por periodo ---------- */
+  function periodSessions(){
+    var mode = $("period-select").value;
+    var today = todayIso();
+    if (mode === "30d"){
+      var d = new Date(); d.setDate(d.getDate() - 29);
+      var from = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+      return data.sessions.filter(function(s){ return s.date >= from && s.date <= today; });
+    }
+    if (mode === "mes"){
+      var prefix = today.slice(0,7);
+      return data.sessions.filter(function(s){ return s.date.slice(0,7) === prefix; });
+    }
+    if (mode === "rango"){
+      var f = $("period-from").value, t = $("period-to").value;
+      return data.sessions.filter(function(s){
+        return (!f || s.date >= f) && (!t || s.date <= t);
+      });
+    }
+    return data.sessions.slice();
+  }
+  function renderPeriodStats(){
+    var sessions = periodSessions();
+    var rows = data.players.map(function(p){
+      return { p: p, c: playerCounts(p.id, sessions) };
+    }).filter(function(r){ return r.c.marcadas > 0; })
+      .sort(function(a,b){
+        var pa = a.c.pct === null ? -1 : a.c.pct;
+        var pb = b.c.pct === null ? -1 : b.c.pct;
+        return pb !== pa ? pb - pa : a.p.name.localeCompare(b.p.name, "es");
+      });
+    $("period-summary").textContent = sessions.length
+      ? sessions.length + (sessions.length === 1 ? " sesión" : " sesiones") + " en el periodo"
+      : "";
+    $("att-table").classList.toggle("hidden", rows.length === 0);
+    $("att-empty").classList.toggle("hidden", rows.length !== 0);
+    $("att-tbody").innerHTML = rows.map(function(r){
+      return '<tr>' +
+        '<td><strong>' + (r.p.dorsal === null ? "" : r.p.dorsal + " · ") + esc(r.p.name) + '</strong> <span style="color:var(--muted)">' + esc(r.p.position) + '</span></td>' +
+        '<td class="num counts">✓ ' + r.c.presente + ' &nbsp;◷ ' + r.c.retraso + ' &nbsp;✕ ' + r.c.ausente + ' &nbsp;▤ ' + r.c.justificado + '</td>' +
+        '<td class="num hidden-count">' + r.c.presente + '</td>' +
+        '<td class="num hidden-count">' + r.c.retraso + '</td>' +
+        '<td class="num hidden-count">' + r.c.ausente + '</td>' +
+        '<td class="num hidden-count">' + r.c.justificado + '</td>' +
+        '<td class="num pct-cell"><span class="pct">' + (r.c.pct === null ? "—" : r.c.pct + " %") + '</span></td>' +
+      '</tr>';
+    }).join("");
+  }
+  $("period-select").addEventListener("change", function(){
+    var rango = this.value === "rango";
+    $("period-from-wrap").classList.toggle("hidden", !rango);
+    $("period-to-wrap").classList.toggle("hidden", !rango);
+    renderPeriodStats();
+  });
+  $("period-from").addEventListener("change", renderPeriodStats);
+  $("period-to").addEventListener("change", renderPeriodStats);
+
+  /* ---------- Datos: exportar / importar / ejemplo / borrar ---------- */
+  $("btn-export").addEventListener("click", function(){
+    var payload = JSON.stringify(data, null, 2);
+    var blob = new Blob([payload], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "futsal-tactical-copia-" + todayIso() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("Copia exportada ⬇");
+  });
+
+  $("btn-import").addEventListener("click", function(){ $("import-file").click(); });
+  $("import-file").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed = null;
+      try { parsed = sanitize(JSON.parse(String(reader.result))); } catch(e){ parsed = null; }
+      if (!parsed){
+        toast("⚠ Ese archivo no es una copia válida de Futsal Tactical");
+        return;
+      }
+      pendingImport = parsed;
+      confirmModal("Importar copia",
+        "La copia contiene el equipo «" + parsed.team.name + "» con " + parsed.players.length +
+        " jugadores, " + parsed.sessions.length + " sesiones, " + parsed.modules.matches.length +
+        " partidos, " + parsed.modules.plays.length + " jugadas, " + parsed.modules.fines.length +
+        " multas y " + parsed.modules.injuries.length +
+        " lesiones. Sustituirá a los datos actuales de este navegador.",
+        "Sí, importar", function(){
+          data = pendingImport;
+          pendingImport = null;
+          selectedSessionId = null; selectedMatchId = null; currentPlayId = null;
+          closePlayerForm(); closeSessionForm(); closeMatchForm(); closeFineForm(); closeInjuryForm();
+          resetBoard();
+          save(); renderAll();
+          toast("Copia importada ✓");
+        });
+    };
+    reader.readAsText(file);
+  });
+
+  function loadExample(){
+    var d = new Date();
+    function isoOffset(days){
+      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+      return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0");
+    }
+    var names = [
+      ["Portero de ejemplo", 1, "Portero"], ["Cierre de ejemplo", 4, "Cierre"],
+      ["Ala de ejemplo A", 7, "Ala"], ["Ala de ejemplo B", 9, "Ala"],
+      ["Pívot de ejemplo", 10, "Pívot"], ["Universal de ejemplo", 12, "Universal"]
+    ];
+    var players = names.map(function(n){
+      return { id: uid(), name: n[0], dorsal: n[1], position: n[2], phone: "", notes: "Jugador de ejemplo" };
+    });
+    var marks1 = ["presente","presente","retraso","presente","ausente","presente"];
+    var marks2 = ["presente","justificado","presente","presente","presente","retraso"];
+    function att(marks){
+      var o = {};
+      players.forEach(function(p, i){ o[p.id] = marks[i]; });
+      return o;
+    }
+    data = {
+      version: 1,
+      team: { name: "Equipo de ejemplo" },
+      players: players,
+      sessions: [
+        { id: uid(), date: isoOffset(-7), time: "19:00", title: "Entrenamiento (ejemplo)", place: "Pabellón de ejemplo", attendance: att(marks1) },
+        { id: uid(), date: isoOffset(-2), time: "19:00", title: "Entrenamiento (ejemplo)", place: "Pabellón de ejemplo", attendance: att(marks2) }
+      ],
+      modules: {
+        matches: [
+          { id: uid(), date: isoOffset(-4), time: "18:00", opponent: "Rival de ejemplo", homeAway: "casa",
+            competition: "Liga (ejemplo)", place: "Pabellón de ejemplo", goalsFor: 4, goalsAgainst: 2,
+            calledUp: players.map(function(pl){ return pl.id; }),
+            stats: (function(){
+              var o = {};
+              var rows = [[0,0,0,0,40],[1,1,1,0,32],[2,1,0,0,30],[0,2,0,0,28],[1,0,0,0,25],[0,0,1,0,18]];
+              players.forEach(function(pl,i){
+                o[pl.id] = { goals: rows[i][0], assists: rows[i][1], yellow: rows[i][2], red: rows[i][3], minutes: rows[i][4] };
+              });
+              return o;
+            })(),
+            notes: "Partido de ejemplo" },
+          { id: uid(), date: isoOffset(3), time: "19:30", opponent: "Próximo rival (ejemplo)", homeAway: "fuera",
+            competition: "Liga (ejemplo)", place: "", goalsFor: null, goalsAgainst: null,
+            calledUp: players.slice(0,5).map(function(pl){ return pl.id; }), stats: {}, notes: "" }
+        ],
+        plays: [
+          { id: uid(), name: "Jugada de ejemplo: salida 1-2-1", notes: "El cierre fija y el ala rompe al segundo palo.",
+            tokens: [
+              { id: uid(), type: "own", x: 90, y: 250, label: "1", name: "", playerId: null },
+              { id: uid(), type: "own", x: 320, y: 250, label: "4", name: "", playerId: null },
+              { id: uid(), type: "own", x: 540, y: 110, label: "7", name: "", playerId: null },
+              { id: uid(), type: "own", x: 540, y: 390, label: "9", name: "", playerId: null },
+              { id: uid(), type: "own", x: 780, y: 250, label: "10", name: "", playerId: null },
+              { id: uid(), type: "rival", x: 700, y: 160, label: "R1", name: "", playerId: null },
+              { id: uid(), type: "rival", x: 700, y: 340, label: "R2", name: "", playerId: null },
+              { id: uid(), type: "ball", x: 345, y: 250, label: "", name: "", playerId: null }
+            ],
+            strokes: [
+              { kind: "flecha", points: [[345,250],[520,130]] },
+              { kind: "linea", points: [[540,390],[760,300]] }
+            ] }
+        ],
+        fines: [
+          { id: uid(), playerId: players[2].id, concept: "Llegar tarde (ejemplo)", amount: 5, date: isoOffset(-2), status: "pendiente", notes: "" },
+          { id: uid(), playerId: players[4].id, concept: "No avisar (ejemplo)", amount: 3, date: isoOffset(-9), status: "pagada", notes: "" }
+        ],
+        injuries: [
+          { id: uid(), playerId: players[5].id, type: "Esguince de tobillo (ejemplo)", start: isoOffset(-6), returnDate: isoOffset(8), status: "activa", notes: "Fisio dos veces por semana" },
+          { id: uid(), playerId: players[1].id, type: "Sobrecarga de gemelo (ejemplo)", start: isoOffset(-30), returnDate: isoOffset(-12), status: "recuperado", notes: "" }
+        ]
+      }
+    };
+    selectedSessionId = null; selectedMatchId = null; currentPlayId = null;
+    closePlayerForm(); closeSessionForm(); closeMatchForm(); closeFineForm(); closeInjuryForm();
+    resetBoard();
+    save(); renderAll();
+    toast("Equipo de ejemplo cargado ◐");
+  }
+  function askExample(){
+    if (data.players.length || data.sessions.length || data.modules.matches.length ||
+        data.modules.plays.length || data.modules.fines.length || data.modules.injuries.length){
+      confirmModal("Cargar equipo de ejemplo",
+        "Sustituirá a los datos actuales (" + data.players.length + " jugadores, " + data.sessions.length +
+        " sesiones, " + data.modules.matches.length + " partidos). Exporta antes una copia si quieres conservarlos.",
+        "Sí, cargar ejemplo", loadExample);
+    } else loadExample();
+  }
+  $("btn-example-1").addEventListener("click", askExample);
+  $("btn-example-2").addEventListener("click", askExample);
+
+  $("btn-wipe").addEventListener("click", function(){
+    confirmModal("Borrar todos los datos",
+      "Se eliminarán el equipo, los " + data.players.length + " jugadores, las " + data.sessions.length +
+      " sesiones, los " + data.modules.matches.length + " partidos, las " + data.modules.plays.length +
+      " jugadas, las " + data.modules.fines.length + " multas y las " + data.modules.injuries.length +
+      " lesiones guardados en este navegador. Esta acción no se puede deshacer.",
+      "Sí, borrar todo", function(){
+        data = emptyData();
+        selectedSessionId = null; selectedMatchId = null; currentPlayId = null;
+        closePlayerForm(); closeSessionForm(); closeMatchForm(); closeFineForm(); closeInjuryForm();
+        resetBoard();
+        try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+        save(); renderAll();
+        toast("Datos borrados");
+      });
+  });
+
+  /* ---------- Ayudas comunes de módulos ---------- */
+  function playerById(id){
+    return data.players.find(function(p){ return p.id === id; }) || null;
+  }
+  function fmtMoney(n){
+    return (Math.round(n * 100) / 100).toLocaleString("es-ES", {style:"currency", currency:"EUR"});
+  }
+  function activeInjuryFor(playerId){
+    return data.modules.injuries.find(function(i){
+      return i.playerId === playerId && i.status === "activa";
+    }) || null;
+  }
+  function fillPlayerSelect(selectId, keepValue){
+    var sel = $(selectId);
+    var prev = keepValue ? sel.value : "";
+    var sorted = data.players.slice().sort(function(a,b){
+      var da = a.dorsal === null ? 999 : a.dorsal;
+      var db = b.dorsal === null ? 999 : b.dorsal;
+      return da !== db ? da - db : a.name.localeCompare(b.name, "es");
+    });
+    sel.innerHTML = sorted.length
+      ? sorted.map(function(p){
+          return '<option value="' + p.id + '">' + (p.dorsal === null ? "" : p.dorsal + " · ") + esc(p.name) + '</option>';
+        }).join("")
+      : '<option value="">— Sin jugadores en plantilla —</option>';
+    if (prev && playerById(prev)) sel.value = prev;
+    return sel;
+  }
+  function requirePlayers(action){
+    if (data.players.length) return true;
+    toast("Primero añade jugadores en la plantilla");
+    showView("plantilla");
+    openPlayerForm(null);
+    return false;
+  }
+
+  /* ---------- Partidos ---------- */
+  var editingMatchId = null;
+  var selectedMatchId = null;
+  function matchPlayed(m){ return m.goalsFor !== null && m.goalsAgainst !== null; }
+  function resultTag(m){
+    if (!matchPlayed(m)) return '<span class="result-tag pending">POR JUGAR</span>';
+    if (m.goalsFor > m.goalsAgainst) return '<span class="result-tag win">V · VICTORIA</span>';
+    if (m.goalsFor === m.goalsAgainst) return '<span class="result-tag draw">E · EMPATE</span>';
+    return '<span class="result-tag loss">D · DERROTA</span>';
+  }
+  function ensureSelectedMatch(){
+    if (selectedMatchId && data.modules.matches.some(function(m){ return m.id === selectedMatchId; })) return;
+    var today = todayIso();
+    var upcoming = data.modules.matches.filter(function(m){ return !matchPlayed(m) && m.date >= today; })
+      .sort(function(a,b){ return (a.date + a.time).localeCompare(b.date + b.time); })[0];
+    var latest = data.modules.matches.slice()
+      .sort(function(a,b){ return (b.date + b.time).localeCompare(a.date + a.time); })[0];
+    selectedMatchId = upcoming ? upcoming.id : (latest ? latest.id : null);
+  }
+  function renderMatches(){
+    ensureSelectedMatch();
+    var filter = $("match-filter").value;
+    var list = data.modules.matches.filter(function(m){
+      if (filter === "proximos") return !matchPlayed(m);
+      if (filter === "jugados") return matchPlayed(m);
+      return true;
+    }).sort(function(a,b){ return (b.date + b.time).localeCompare(a.date + a.time); });
+    $("match-count").textContent = data.modules.matches.length
+      ? list.length + " de " + data.modules.matches.length + " partidos" : "";
+    $("matches-empty").classList.toggle("hidden", data.modules.matches.length !== 0);
+    $("matches-list").innerHTML = list.map(function(m){
+      return '<button class="match-item" data-match="' + m.id + '" aria-pressed="' + (m.id === selectedMatchId) + '">' +
+        '<span class="when">' + esc(fmtDate(m.date)) + ' · ' + esc(m.time) + '</span>' +
+        '<span class="what" style="display:block">' + (m.homeAway === "casa" ? "🏠 " : "✈ ") +
+          esc(data.team.name) + ' vs ' + esc(m.opponent) +
+          (m.competition ? ' · ' + esc(m.competition) : '') + '</span>' +
+        '<span class="score-line"><span class="score">' +
+          (matchPlayed(m) ? m.goalsFor + " – " + m.goalsAgainst : "— – —") + '</span>' + resultTag(m) +
+          '<span style="font-weight:700">👥 ' + m.calledUp.length + ' convocados</span></span>' +
+      '</button>';
+    }).join("");
+    document.querySelectorAll("[data-match]").forEach(function(b){
+      b.addEventListener("click", function(){
+        selectedMatchId = b.dataset.match;
+        renderMatches(); renderMatchDetail();
+      });
+    });
+    renderMatchDetail();
+  }
+  function emptyStat(){ return {goals:0, assists:0, yellow:0, red:0, minutes:0}; }
+  function renderMatchDetail(){
+    var box = $("match-detail");
+    var m = data.modules.matches.find(function(x){ return x.id === selectedMatchId; });
+    if (!m){
+      box.innerHTML = '<h2>Detalle del partido</h2><p class="hint" style="margin-bottom:0">Crea un partido y selecciónalo para convocar jugadores y registrar goles, asistencias, tarjetas y minutos.</p>';
+      return;
+    }
+    var head = '<h2>' + esc(data.team.name) + ' vs ' + esc(m.opponent) + '</h2>' +
+      '<p class="hint">' + esc(fmtDate(m.date)) + ' · ' + esc(m.time) + ' · ' +
+        (m.homeAway === "casa" ? "🏠 En casa" : "✈ Fuera") +
+        (m.competition ? ' · ' + esc(m.competition) : '') +
+        (m.place ? ' · ' + esc(m.place) : '') + '</p>' +
+      '<div class="score-line" style="margin:0 0 12px"><span class="score" style="font-size:2.6rem">' +
+        (matchPlayed(m) ? m.goalsFor + " – " + m.goalsAgainst : "— – —") + '</span>' + resultTag(m) + '</div>' +
+      (m.notes ? '<p class="hint">▤ ' + esc(m.notes) + '</p>' : '') +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
+        '<button class="btn small" id="match-edit">✎ Editar partido / resultado</button>' +
+        '<button class="btn small danger" id="match-delete">✕ Borrar partido</button>' +
+      '</div>' +
+      '<h3 style="margin:16px 0 4px">Convocatoria (' + m.calledUp.length + ')</h3>' +
+      '<p class="hint">Toca un jugador para convocarlo o quitarlo de la convocatoria.</p>';
+    if (!data.players.length){
+      box.innerHTML = head + '<div class="empty"><h3>Sin jugadores</h3><p>Añade jugadores en la plantilla para poder convocarlos.</p>' +
+        '<div class="row"><button class="btn primary" id="match-goto-players">Ir a la plantilla</button></div></div>';
+      $("match-goto-players").addEventListener("click", function(){ showView("plantilla"); openPlayerForm(null); });
+    } else {
+      var sorted = data.players.slice().sort(function(a,b){
+        var da = a.dorsal === null ? 999 : a.dorsal;
+        var db = b.dorsal === null ? 999 : b.dorsal;
+        return da !== db ? da - db : a.name.localeCompare(b.name, "es");
+      });
+      var callup = '<div class="callup-grid">' + sorted.map(function(p){
+        var on = m.calledUp.indexOf(p.id) >= 0;
+        var inj = activeInjuryFor(p.id);
+        return '<button class="callup-btn" data-callup="' + p.id + '" aria-pressed="' + on + '">' +
+          '<span aria-hidden="true">' + (on ? "✓" : "○") + '</span><span>' +
+          (p.dorsal === null ? "" : p.dorsal + " · ") + esc(p.name) +
+          (inj ? ' <span aria-label="lesionado">✚</span>' : '') + '</span></button>';
+      }).join("") + '</div>';
+      var calledPlayers = sorted.filter(function(p){ return m.calledUp.indexOf(p.id) >= 0; });
+      var statsHtml = '<h3 style="margin:18px 0 4px">Números del partido</h3>' +
+        '<p class="hint">Goles, asistencias, tarjetas y minutos de cada convocado. Se guarda al salir de cada casilla.</p>';
+      if (!calledPlayers.length){
+        statsHtml += '<p class="hint">Convoca jugadores arriba para apuntar sus números.</p>';
+      } else {
+        var fields = [
+          ["goals","⚽ Goles",99],["assists","Asistencias",99],["yellow","▨ Amarillas",9],
+          ["red","▩ Rojas",9],["minutes","Minutos",200]
+        ];
+        statsHtml += calledPlayers.map(function(p){
+          var st = m.stats[p.id] || emptyStat();
+          return '<div class="stat-edit"><div class="who">' +
+            (p.dorsal === null ? "" : p.dorsal + " · ") + esc(p.name) +
+            ' <span style="color:var(--muted);font-weight:600">· ' + esc(p.position) + '</span></div>' +
+            '<div class="stat-inputs">' + fields.map(function(f){
+              return '<div class="field"><label for="st-' + p.id + '-' + f[0] + '">' + f[1] + '</label>' +
+                '<input id="st-' + p.id + '-' + f[0] + '" type="number" min="0" max="' + f[2] +
+                '" inputmode="numeric" value="' + st[f[0]] + '" data-stat-player="' + p.id +
+                '" data-stat-field="' + f[0] + '" aria-label="' + f[1] + ' de ' + esc(p.name) + '"></div>';
+            }).join("") + '</div></div>';
+        }).join("");
+      }
+      box.innerHTML = head + callup + statsHtml;
+      document.querySelectorAll("[data-callup]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var pid = b.dataset.callup;
+          var idx = m.calledUp.indexOf(pid);
+          if (idx >= 0) m.calledUp.splice(idx, 1);
+          else { m.calledUp.push(pid); if (!m.stats[pid]) m.stats[pid] = emptyStat(); }
+          save(); renderMatches(); renderStats(); renderSummary();
+        });
+      });
+      document.querySelectorAll("[data-stat-player]").forEach(function(inp){
+        inp.addEventListener("change", function(){
+          var pid = inp.dataset.statPlayer, field = inp.dataset.statField;
+          if (!m.stats[pid]) m.stats[pid] = emptyStat();
+          var max = field === "minutes" ? 200 : (field === "yellow" || field === "red" ? 9 : 99);
+          var v = parseInt(inp.value, 10);
+          if (isNaN(v) || v < 0) v = 0;
+          if (v > max) v = max;
+          inp.value = v;
+          m.stats[pid][field] = v;
+          save(); renderStats(); renderSummary();
+          toast("Guardado ✓");
+        });
+      });
+    }
+    $("match-edit").addEventListener("click", function(){ openMatchForm(m.id); });
+    $("match-delete").addEventListener("click", function(){
+      confirmModal("Borrar partido",
+        "Se borrará el partido contra " + m.opponent + " del " + fmtDate(m.date) +
+        " con su convocatoria y sus números. Esta acción no se puede deshacer.",
+        "Sí, borrar", function(){
+          data.modules.matches = data.modules.matches.filter(function(x){ return x.id !== m.id; });
+          selectedMatchId = null;
+          if (editingMatchId === m.id) closeMatchForm();
+          save(); renderAll();
+          toast("Partido borrado");
+        });
+    });
+  }
+  function openMatchForm(id){
+    editingMatchId = id;
+    var m = id ? data.modules.matches.find(function(x){ return x.id === id; }) : null;
+    $("match-form-title").textContent = m ? "Editar partido" : "Nuevo partido";
+    $("match-form-save").textContent = m ? "Guardar cambios" : "Guardar partido";
+    $("mf-date").value = m ? m.date : todayIso();
+    $("mf-time").value = m ? m.time : "18:00";
+    $("mf-opponent").value = m ? m.opponent : "";
+    $("mf-homeaway").value = m ? m.homeAway : "casa";
+    $("mf-competition").value = m ? m.competition : "";
+    $("mf-place").value = m ? m.place : "";
+    $("mf-goalsfor").value = m && m.goalsFor !== null ? m.goalsFor : "";
+    $("mf-goalsagainst").value = m && m.goalsAgainst !== null ? m.goalsAgainst : "";
+    $("mf-notes").value = m ? m.notes : "";
+    $("match-form-error").classList.remove("show");
+    $("match-form").classList.remove("hidden");
+    $("match-form").scrollIntoView({behavior:"smooth", block:"start"});
+    $("mf-opponent").focus();
+  }
+  function closeMatchForm(){
+    editingMatchId = null;
+    $("match-form").classList.add("hidden");
+  }
+  $("btn-add-match").addEventListener("click", function(){ openMatchForm(null); });
+  $("match-form-cancel").addEventListener("click", closeMatchForm);
+  $("match-filter").addEventListener("change", renderMatches);
+  $("match-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("match-form-error");
+    function fail(msg){ err.textContent = "⚠ " + msg; err.classList.add("show"); }
+    var date = $("mf-date").value, time = $("mf-time").value;
+    var opponent = $("mf-opponent").value.trim();
+    if (!date) return fail("La fecha es obligatoria.");
+    if (!time) return fail("La hora es obligatoria.");
+    if (!opponent) return fail("Escribe el nombre del rival.");
+    var gfRaw = $("mf-goalsfor").value.trim(), gaRaw = $("mf-goalsagainst").value.trim();
+    var gf = null, ga = null;
+    if ((gfRaw === "") !== (gaRaw === ""))
+      return fail("Rellena los dos marcadores, o deja los dos en blanco si aún no se ha jugado.");
+    if (gfRaw !== ""){
+      gf = parseInt(gfRaw, 10); ga = parseInt(gaRaw, 10);
+      if (isNaN(gf) || isNaN(ga) || gf < 0 || ga < 0 || gf > 99 || ga > 99)
+        return fail("Los goles deben ser números entre 0 y 99.");
+    }
+    var fields = {
+      date: date, time: time, opponent: opponent.slice(0,60),
+      homeAway: $("mf-homeaway").value,
+      competition: $("mf-competition").value.trim().slice(0,60),
+      place: $("mf-place").value.trim().slice(0,60),
+      goalsFor: gf, goalsAgainst: ga,
+      notes: $("mf-notes").value.trim().slice(0,300)
+    };
+    if (editingMatchId){
+      var m = data.modules.matches.find(function(x){ return x.id === editingMatchId; });
+      if (m){ Object.assign(m, fields); selectedMatchId = m.id; }
+      toast("Partido actualizado ✓");
+    } else {
+      fields.id = uid(); fields.calledUp = []; fields.stats = {};
+      data.modules.matches.push(fields);
+      selectedMatchId = fields.id;
+      toast("Partido creado ✓ Ahora convoca jugadores");
+    }
+    save(); closeMatchForm(); renderAll();
+  });
+
+  /* ---------- Estadísticas ---------- */
+  function playerAgg(playerId){
+    var agg = {conv:0, pj:0, goals:0, assists:0, yellow:0, red:0, minutes:0};
+    data.modules.matches.forEach(function(m){
+      if (m.calledUp.indexOf(playerId) >= 0) agg.conv++;
+      if (!matchPlayed(m)) return;
+      var st = m.stats[playerId];
+      if (!st) return;
+      if (st.minutes > 0) agg.pj++;
+      agg.goals += st.goals; agg.assists += st.assists;
+      agg.yellow += st.yellow; agg.red += st.red; agg.minutes += st.minutes;
+    });
+    return agg;
+  }
+  function renderStats(){
+    var played = data.modules.matches.filter(matchPlayed);
+    var wins = played.filter(function(m){ return m.goalsFor > m.goalsAgainst; }).length;
+    var draws = played.filter(function(m){ return m.goalsFor === m.goalsAgainst; }).length;
+    var losses = played.length - wins - draws;
+    var gf = played.reduce(function(a,m){ return a + m.goalsFor; }, 0);
+    var ga = played.reduce(function(a,m){ return a + m.goalsAgainst; }, 0);
+    var clean = played.filter(function(m){ return m.goalsAgainst === 0; }).length;
+    var cards = [
+      [played.length, "Partidos jugados", wins + "V · " + draws + "E · " + losses + "D"],
+      [wins * 3 + draws, "Puntos", "3 por victoria, 1 por empate"],
+      [gf, "⚽ Goles a favor", played.length ? (gf / played.length).toFixed(1).replace(".", ",") + " por partido" : "Sin partidos aún"],
+      [ga, "Goles en contra", clean + (clean === 1 ? " portería a cero" : " porterías a cero")],
+      [(gf - ga > 0 ? "+" : "") + (gf - ga), "Diferencia de goles", "A favor menos en contra"]
+    ];
+    $("team-stats").innerHTML = cards.map(function(c){
+      return '<div class="stat"><div class="num">' + c[0] + '</div><div class="lbl">' + c[1] +
+        '</div><div class="sub">' + c[2] + '</div></div>';
+    }).join("");
+
+    var rows = data.players.map(function(p){
+      return { p: p, a: playerAgg(p.id), att: playerCounts(p.id, data.sessions) };
+    });
+    var scorers = rows.filter(function(r){ return r.a.goals > 0; })
+      .sort(function(x,y){
+        return y.a.goals - x.a.goals || y.a.assists - x.a.assists || x.p.name.localeCompare(y.p.name, "es");
+      });
+    $("scorers-empty").classList.toggle("hidden", scorers.length !== 0);
+    $("scorers-list").innerHTML = scorers.map(function(r, i){
+      return '<li><span class="pos-n">' + (i + 1) + 'º</span>' +
+        '<span><strong>' + (r.p.dorsal === null ? "" : r.p.dorsal + " · ") + esc(r.p.name) + '</strong> ' +
+        '<span style="color:var(--muted)">' + esc(r.p.position) + ' · ' + r.a.assists +
+        (r.a.assists === 1 ? " asistencia" : " asistencias") + '</span></span>' +
+        '<span class="goals">⚽ ' + r.a.goals + (r.a.goals === 1 ? " gol" : " goles") + '</span></li>';
+    }).join("");
+
+    var sortedRows = rows.slice().sort(function(x,y){
+      return y.a.goals - x.a.goals || y.a.assists - x.a.assists || y.a.minutes - x.a.minutes ||
+        x.p.name.localeCompare(y.p.name, "es");
+    });
+    $("player-stats-table").classList.toggle("hidden", sortedRows.length === 0);
+    $("player-stats-empty").classList.toggle("hidden", sortedRows.length !== 0);
+    $("player-stats-tbody").innerHTML = sortedRows.map(function(r){
+      var inj = activeInjuryFor(r.p.id);
+      return '<tr>' +
+        '<td><strong>' + (r.p.dorsal === null ? "" : r.p.dorsal + " · ") + esc(r.p.name) + '</strong> ' +
+          '<span style="color:var(--muted)">' + esc(r.p.position) + '</span>' +
+          (inj ? ' <span class="injury-badge">✚ Lesionado</span>' : '') + '</td>' +
+        '<td class="num" data-label="Conv.">' + r.a.conv + '</td>' +
+        '<td class="num" data-label="PJ">' + r.a.pj + '</td>' +
+        '<td class="num" data-label="⚽ Goles"><span class="big">' + r.a.goals + '</span></td>' +
+        '<td class="num" data-label="Asist.">' + r.a.assists + '</td>' +
+        '<td class="num" data-label="▨ Amar.">' + r.a.yellow + '</td>' +
+        '<td class="num" data-label="▩ Rojas">' + r.a.red + '</td>' +
+        '<td class="num" data-label="Min.">' + r.a.minutes + '</td>' +
+        '<td class="num" data-label="Asist. entrenos">' + (r.att.pct === null ? "—" : r.att.pct + " %") + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  /* ---------- Pizarra táctica ---------- */
+  var boardTool = "mover";
+  var boardTokens = [];
+  var boardStrokes = [];
+  var selectedTokenId = null;
+  var currentPlayId = null;
+  var dragState = null;
+  var drawState = null;
+
+  function defaultTokens(){
+    function own(x,y,label){ return {id:uid(), type:"own", x:x, y:y, label:label, name:"", playerId:null}; }
+    function rival(x,y,label){ return {id:uid(), type:"rival", x:x, y:y, label:label, name:"", playerId:null}; }
+    return [
+      own(90,250,"1"), own(320,250,"4"), own(540,110,"7"), own(540,390,"9"), own(780,250,"10"),
+      rival(660,250,"R1"), rival(820,120,"R2"), rival(820,380,"R3"), rival(920,250,"R4"),
+      {id:uid(), type:"ball", x:500, y:250, label:"", name:"", playerId:null}
+    ];
+  }
+  function resetBoard(){
+    boardTokens = defaultTokens();
+    boardStrokes = [];
+    selectedTokenId = null;
+    currentPlayId = null;
+    $("play-name").value = "";
+    $("play-notes").value = "";
+    $("play-form-title").textContent = "Guardar jugada";
+    $("play-save").textContent = "Guardar jugada";
+    renderBoard();
+  }
+  function tokenLabel(t){
+    if (t.type === "ball") return "Balón";
+    return (t.type === "own" ? "Ficha nuestra " : "Ficha rival ") + (t.label || "") +
+      (t.name ? " (" + t.name + ")" : "");
+  }
+  function renderBoardTokens(){
+    $("board-tokens").innerHTML = boardTokens.map(function(t){
+      var sel = t.id === selectedTokenId;
+      var shape = "";
+      if (t.type === "own"){
+        shape = (sel ? '<circle r="43" fill="none" stroke="#f5b921" stroke-width="4" stroke-dasharray="7 6"></circle>' : '') +
+          '<circle r="34" fill="#ffffff" stroke="#00736f" stroke-width="6"></circle>' +
+          '<text text-anchor="middle" dy="7" font-family="system-ui, sans-serif" font-size="27" font-weight="800" fill="#00554f">' + esc(t.label) + '</text>';
+      } else if (t.type === "rival"){
+        shape = (sel ? '<rect x="-41" y="-41" width="82" height="82" rx="14" fill="none" stroke="#f5b921" stroke-width="4" stroke-dasharray="7 6"></rect>' : '') +
+          '<rect x="-31" y="-31" width="62" height="62" rx="11" fill="#17456e" stroke="#ffffff" stroke-width="3"></rect>' +
+          '<text text-anchor="middle" dy="7" font-family="system-ui, sans-serif" font-size="24" font-weight="800" fill="#ffffff">' + esc(t.label) + '</text>';
+      } else {
+        shape = (sel ? '<circle r="28" fill="none" stroke="#f5b921" stroke-width="4" stroke-dasharray="6 5"></circle>' : '') +
+          '<circle r="19" fill="#ffffff" stroke="#111111" stroke-width="3"></circle>' +
+          '<circle r="5" fill="#111111"></circle>' +
+          '<circle cx="-9" cy="-7" r="2.6" fill="#111111"></circle><circle cx="9" cy="-7" r="2.6" fill="#111111"></circle>' +
+          '<circle cx="0" cy="10" r="2.6" fill="#111111"></circle>';
+      }
+      var name = t.name
+        ? '<text text-anchor="middle" y="56" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#ffffff" stroke="#0b3d2e" stroke-width="4" paint-order="stroke">' + esc(t.name) + '</text>'
+        : "";
+      return '<g class="token" data-token="' + t.id + '" transform="translate(' + t.x + ',' + t.y + ')" role="button" aria-label="' + esc(tokenLabel(t)) + '">' + shape + name + '</g>';
+    }).join("");
+    var selToken = boardTokens.find(function(t){ return t.id === selectedTokenId; });
+    $("board-delete-token").disabled = !selToken;
+    $("board-selected-info").textContent = selToken
+      ? "Elegida: " + tokenLabel(selToken) + ". Arrástrala o quítala con el botón."
+      : "Toca una ficha para elegirla.";
+  }
+  function renderBoardStrokes(){
+    $("board-strokes").innerHTML = boardStrokes.map(function(st){
+      var pts = st.points.map(function(p){ return p[0] + "," + p[1]; }).join(" ");
+      if (st.kind === "linea")
+        return '<polyline points="' + pts + '" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round" stroke-linejoin="round"></polyline>';
+      return '<polyline points="' + pts + '" fill="none" stroke="#f5b921" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"></polyline>';
+    }).join("");
+  }
+  function renderPlays(){
+    var plays = data.modules.plays;
+    $("plays-empty").classList.toggle("hidden", plays.length !== 0);
+    $("plays-list").innerHTML = plays.map(function(pl){
+      return '<div class="play-item' + (pl.id === currentPlayId ? " current" : "") + '">' +
+        '<div class="info"><div class="name">' + (pl.id === currentPlayId ? "▦ " : "") + esc(pl.name) + '</div>' +
+        (pl.notes ? '<div class="notes">' + esc(pl.notes) + '</div>' : '') +
+        '<div class="notes">' + pl.tokens.length + ' fichas · ' + pl.strokes.length + ' trazos</div></div>' +
+        '<button class="btn small" data-load-play="' + pl.id + '">Cargar</button>' +
+        '<button class="btn small" data-duplicate-play="' + pl.id + '">⧉ Duplicar</button>' +
+        '<button class="btn small danger" data-delete-play="' + pl.id + '">✕ Borrar</button>' +
+      '</div>';
+    }).join("");
+    document.querySelectorAll("[data-load-play]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var pl = data.modules.plays.find(function(x){ return x.id === b.dataset.loadPlay; });
+        if (!pl) return;
+        currentPlayId = pl.id;
+        boardTokens = JSON.parse(JSON.stringify(pl.tokens));
+        boardStrokes = JSON.parse(JSON.stringify(pl.strokes));
+        selectedTokenId = null;
+        $("play-name").value = pl.name;
+        $("play-notes").value = pl.notes;
+        $("play-form-title").textContent = "Jugada cargada: " + pl.name;
+        $("play-save").textContent = "Guardar cambios";
+        renderBoard();
+        $("court").scrollIntoView({behavior:"smooth", block:"center"});
+        toast("Jugada «" + pl.name + "» cargada ▦");
+      });
+    });
+    document.querySelectorAll("[data-duplicate-play]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var pl = data.modules.plays.find(function(x){ return x.id === b.dataset.duplicatePlay; });
+        if (!pl) return;
+        var copy = JSON.parse(JSON.stringify(pl));
+        copy.id = uid();
+        copy.name = (pl.name + " (copia)").slice(0,60);
+        copy.tokens.forEach(function(t){ t.id = uid(); });
+        data.modules.plays.push(copy);
+        save(); renderPlays();
+        toast("Jugada duplicada ⧉");
+      });
+    });
+    document.querySelectorAll("[data-delete-play]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var pl = data.modules.plays.find(function(x){ return x.id === b.dataset.deletePlay; });
+        if (!pl) return;
+        confirmModal("Borrar jugada",
+          "Se borrará la jugada «" + pl.name + "». Esta acción no se puede deshacer.",
+          "Sí, borrar", function(){
+            data.modules.plays = data.modules.plays.filter(function(x){ return x.id !== pl.id; });
+            if (currentPlayId === pl.id){
+              currentPlayId = null;
+              $("play-form-title").textContent = "Guardar jugada";
+              $("play-save").textContent = "Guardar jugada";
+            }
+            save(); renderPlays();
+            toast("Jugada borrada");
+          });
+      });
+    });
+  }
+  function renderBoard(){
+    fillPlayerSelect("board-player-select", true);
+    document.querySelectorAll("[data-tool]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.tool === boardTool ? "true" : "false");
+    });
+    renderBoardStrokes();
+    renderBoardTokens();
+    renderPlays();
+  }
+  function courtPos(evt){
+    var rect = $("court").getBoundingClientRect();
+    return {
+      x: Math.max(15, Math.min(985, (evt.clientX - rect.left) / rect.width * 1000)),
+      y: Math.max(15, Math.min(485, (evt.clientY - rect.top) / rect.height * 500))
+    };
+  }
+  var court = $("court");
+  court.addEventListener("pointerdown", function(evt){
+    var g = evt.target.closest ? evt.target.closest("[data-token]") : null;
+    var pos = courtPos(evt);
+    if (boardTool === "mover"){
+      if (g){
+        var t = boardTokens.find(function(x){ return x.id === g.dataset.token; });
+        if (!t) return;
+        selectedTokenId = t.id;
+        dragState = { id: t.id, dx: t.x - pos.x, dy: t.y - pos.y };
+        court.setPointerCapture(evt.pointerId);
+        renderBoardTokens();
+        evt.preventDefault();
+      } else {
+        selectedTokenId = null;
+        renderBoardTokens();
+      }
+    } else {
+      drawState = { kind: boardTool, points: [[Math.round(pos.x), Math.round(pos.y)]] };
+      boardStrokes.push(drawState);
+      court.setPointerCapture(evt.pointerId);
+      renderBoardStrokes();
+      evt.preventDefault();
+    }
+  });
+  court.addEventListener("pointermove", function(evt){
+    var pos = courtPos(evt);
+    if (dragState){
+      var t = boardTokens.find(function(x){ return x.id === dragState.id; });
+      if (!t) return;
+      t.x = Math.round(Math.max(20, Math.min(980, pos.x + dragState.dx)));
+      t.y = Math.round(Math.max(20, Math.min(480, pos.y + dragState.dy)));
+      var g = court.querySelector('[data-token="' + t.id + '"]');
+      if (g) g.setAttribute("transform", "translate(" + t.x + "," + t.y + ")");
+      evt.preventDefault();
+    } else if (drawState){
+      var last = drawState.points[drawState.points.length - 1];
+      var nx = Math.round(pos.x), ny = Math.round(pos.y);
+      if (Math.abs(nx - last[0]) + Math.abs(ny - last[1]) >= 6){
+        drawState.points.push([nx, ny]);
+        renderBoardStrokes();
+      }
+      evt.preventDefault();
+    }
+  });
+  function endPointer(){
+    if (drawState && drawState.points.length < 2){
+      boardStrokes = boardStrokes.filter(function(st){ return st !== drawState; });
+      renderBoardStrokes();
+    }
+    dragState = null;
+    drawState = null;
+  }
+  court.addEventListener("pointerup", endPointer);
+  court.addEventListener("pointercancel", endPointer);
+
+  document.querySelectorAll("[data-tool]").forEach(function(b){
+    b.addEventListener("click", function(){
+      boardTool = b.dataset.tool;
+      renderBoard();
+      toast(boardTool === "mover" ? "✋ Arrastra las fichas" :
+            boardTool === "flecha" ? "➜ Dibuja flechas sobre el campo" : "┄ Dibuja líneas sobre el campo");
+    });
+  });
+  $("board-undo").addEventListener("click", function(){
+    if (!boardStrokes.length){ toast("No hay trazos que deshacer"); return; }
+    boardStrokes.pop();
+    renderBoardStrokes();
+  });
+  $("board-clear-strokes").addEventListener("click", function(){
+    if (!boardStrokes.length){ toast("No hay trazos"); return; }
+    boardStrokes = [];
+    renderBoardStrokes();
+    toast("Trazos borrados");
+  });
+  $("board-reset").addEventListener("click", function(){
+    confirmModal("Reiniciar pizarra",
+      "Volverán las fichas a la posición inicial y se perderán los trazos no guardados. Las jugadas guardadas no se tocan.",
+      "Sí, reiniciar", function(){ resetBoard(); toast("Pizarra reiniciada"); });
+  });
+  function freeSpot(){
+    var n = boardTokens.length;
+    return { x: 420 + (n % 5) * 40, y: 180 + (n % 4) * 45 };
+  }
+  $("board-add-player").addEventListener("click", function(){
+    if (!requirePlayers()) return;
+    var p = playerById($("board-player-select").value);
+    if (!p){ toast("Elige un jugador"); return; }
+    var existing = boardTokens.find(function(t){ return t.playerId === p.id; });
+    if (existing){
+      selectedTokenId = existing.id;
+      boardTool = "mover";
+      renderBoard();
+      toast(p.name + " ya está en el campo");
+      return;
+    }
+    var spot = freeSpot();
+    var token = {
+      id: uid(), type: "own", x: spot.x, y: spot.y,
+      label: p.dorsal === null ? p.name.trim().charAt(0).toUpperCase() : String(p.dorsal),
+      name: p.name.split(" ")[0], playerId: p.id
+    };
+    boardTokens.push(token);
+    selectedTokenId = token.id;
+    boardTool = "mover";
+    renderBoard();
+    toast(p.name + " al campo ✓");
+  });
+  $("board-add-generic").addEventListener("click", function(){
+    var used = boardTokens.filter(function(t){ return t.type === "own"; }).length;
+    var spot = freeSpot();
+    var token = {id:uid(), type:"own", x:spot.x, y:spot.y, label:String(used + 1), name:"", playerId:null};
+    boardTokens.push(token);
+    selectedTokenId = token.id; boardTool = "mover";
+    renderBoard();
+  });
+  $("board-add-rival").addEventListener("click", function(){
+    var used = boardTokens.filter(function(t){ return t.type === "rival"; }).length;
+    var spot = freeSpot();
+    var token = {id:uid(), type:"rival", x:Math.min(950, spot.x + 260), y:spot.y, label:"R" + (used + 1), name:"", playerId:null};
+    boardTokens.push(token);
+    selectedTokenId = token.id; boardTool = "mover";
+    renderBoard();
+  });
+  $("board-add-ball").addEventListener("click", function(){
+    var existing = boardTokens.find(function(t){ return t.type === "ball"; });
+    if (existing){
+      selectedTokenId = existing.id; boardTool = "mover"; renderBoard();
+      toast("El balón ya está en el campo");
+      return;
+    }
+    var token = {id:uid(), type:"ball", x:500, y:250, label:"", name:"", playerId:null};
+    boardTokens.push(token);
+    selectedTokenId = token.id; boardTool = "mover";
+    renderBoard();
+  });
+  $("board-delete-token").addEventListener("click", function(){
+    if (!selectedTokenId) return;
+    boardTokens = boardTokens.filter(function(t){ return t.id !== selectedTokenId; });
+    selectedTokenId = null;
+    renderBoardTokens();
+    toast("Ficha quitada");
+  });
+  var FORMATIONS = {
+    "1-2-1": [[90,250],[320,250],[540,110],[540,390],[780,250]],
+    "3-1":   [[90,250],[300,110],[300,250],[300,390],[740,250]],
+    "2-2":   [[90,250],[330,130],[330,370],[640,130],[640,370]],
+    "4-0":   [[90,250],[360,90],[360,410],[620,160],[620,340]]
+  };
+  document.querySelectorAll("[data-formation]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var spots = FORMATIONS[b.dataset.formation];
+      var own = boardTokens.filter(function(t){ return t.type === "own"; });
+      var labels = ["1","4","7","9","10"];
+      while (own.length < 5){
+        var token = {id:uid(), type:"own", x:500, y:250, label:labels[own.length], name:"", playerId:null};
+        boardTokens.push(token);
+        own.push(token);
+      }
+      own.slice(0,5).forEach(function(t, i){ t.x = spots[i][0]; t.y = spots[i][1]; });
+      boardTool = "mover";
+      renderBoard();
+      toast("Formación " + b.dataset.formation + " colocada");
+    });
+  });
+  $("play-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("play-form-error");
+    var name = $("play-name").value.trim();
+    if (!name){
+      err.textContent = "⚠ Ponle un nombre a la jugada para guardarla.";
+      err.classList.add("show");
+      $("play-name").focus();
+      return;
+    }
+    err.classList.remove("show");
+    var snapshot = {
+      name: name.slice(0,60),
+      notes: $("play-notes").value.trim().slice(0,300),
+      tokens: JSON.parse(JSON.stringify(boardTokens)),
+      strokes: JSON.parse(JSON.stringify(boardStrokes))
+    };
+    if (currentPlayId){
+      var pl = data.modules.plays.find(function(x){ return x.id === currentPlayId; });
+      if (pl) Object.assign(pl, snapshot);
+      toast("Jugada «" + name + "» actualizada ✓");
+    } else {
+      snapshot.id = uid();
+      data.modules.plays.push(snapshot);
+      currentPlayId = snapshot.id;
+      toast("Jugada «" + name + "» guardada ✓");
+    }
+    $("play-form-title").textContent = "Jugada cargada: " + name;
+    $("play-save").textContent = "Guardar cambios";
+    save(); renderPlays();
+  });
+  $("board-export-png").addEventListener("click", function(){
+    var clone = court.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", "1600");
+    clone.setAttribute("height", "800");
+    var svgText = new XMLSerializer().serializeToString(clone);
+    var blob = new Blob([svgText], {type:"image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      canvas.width = 1600; canvas.height = 800;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#166b52";
+      ctx.fillRect(0,0,1600,800);
+      ctx.drawImage(img, 0, 0, 1600, 800);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(png){
+        if (!png){ toast("⚠ No se pudo crear la imagen"); return; }
+        var a = document.createElement("a");
+        var name = ($("play-name").value.trim() || "jugada").toLowerCase()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+        a.href = URL.createObjectURL(png);
+        a.download = "futsal-" + (name || "jugada") + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+        toast("Imagen PNG exportada ⬇");
+      }, "image/png");
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast("⚠ No se pudo crear la imagen");
+    };
+    img.src = url;
+  });
+
+  /* ---------- Multas ---------- */
+  var editingFineId = null;
+  function renderFines(){
+    fillPlayerSelect("ff-player", true);
+    var fines = data.modules.fines;
+    var pending = fines.filter(function(f){ return f.status === "pendiente"; });
+    var paid = fines.filter(function(f){ return f.status === "pagada"; });
+    var pendingTotal = pending.reduce(function(a,f){ return a + f.amount; }, 0);
+    var paidTotal = paid.reduce(function(a,f){ return a + f.amount; }, 0);
+    $("fines-totals").innerHTML =
+      '<span class="chip">◷ Pendiente: <strong>' + fmtMoney(pendingTotal) + '</strong> (' + pending.length + ')</span>' +
+      '<span class="chip">✓ Pagado: <strong>' + fmtMoney(paidTotal) + '</strong> (' + paid.length + ')</span>' +
+      '<span class="chip">Total multas: <strong>' + fmtMoney(pendingTotal + paidTotal) + '</strong></span>';
+
+    var byPlayer = {};
+    pending.forEach(function(f){ byPlayer[f.playerId] = (byPlayer[f.playerId] || 0) + f.amount; });
+    var debtorIds = Object.keys(byPlayer).sort(function(a,b){ return byPlayer[b] - byPlayer[a]; });
+    $("fines-by-player-panel").classList.toggle("hidden", debtorIds.length === 0);
+    $("fines-by-player").innerHTML = debtorIds.map(function(pid){
+      var p = playerById(pid);
+      return '<span class="chip">' + esc(p ? p.name : "Jugador") + ': <strong>' + fmtMoney(byPlayer[pid]) + '</strong></span>';
+    }).join("");
+
+    var filter = $("fine-filter").value;
+    var list = fines.filter(function(f){
+      return filter === "todas" || f.status === filter;
+    }).sort(function(a,b){
+      if (a.status !== b.status) return a.status === "pendiente" ? -1 : 1;
+      return b.date.localeCompare(a.date);
+    });
+    $("fine-count").textContent = fines.length ? list.length + " de " + fines.length + " multas" : "";
+    $("fines-empty").classList.toggle("hidden", list.length !== 0);
+    $("fines-list").innerHTML = list.map(function(f){
+      var p = playerById(f.playerId);
+      var isPending = f.status === "pendiente";
+      return '<article class="mini-card">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap">' +
+          '<span class="title">' + esc(p ? p.name : "Jugador") + '</span>' +
+          '<span class="status-pill ' + f.status + '">' + (isPending ? "◷ Pendiente" : "✓ Pagada") + '</span>' +
+        '</div>' +
+        '<div class="money">' + fmtMoney(f.amount) + '</div>' +
+        '<div class="meta"><span>▤ ' + esc(f.concept) + '</span>' +
+        '<span>📅 ' + esc(fmtDate(f.date)) + '</span>' +
+        (f.notes ? '<span>' + esc(f.notes) + '</span>' : '') + '</div>' +
+        '<div class="actions">' +
+          '<button class="btn small ' + (isPending ? "primary" : "") + '" data-toggle-fine="' + f.id + '">' +
+            (isPending ? "✓ Marcar pagada" : "◷ Volver a pendiente") + '</button>' +
+          '<button class="btn small" data-edit-fine="' + f.id + '">✎ Editar</button>' +
+          '<button class="btn small danger" data-delete-fine="' + f.id + '">✕ Borrar</button>' +
+        '</div></article>';
+    }).join("");
+    document.querySelectorAll("[data-toggle-fine]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var f = data.modules.fines.find(function(x){ return x.id === b.dataset.toggleFine; });
+        if (!f) return;
+        f.status = f.status === "pendiente" ? "pagada" : "pendiente";
+        save(); renderAll();
+        toast(f.status === "pagada" ? "Multa marcada pagada ✓" : "Multa de nuevo pendiente ◷");
+      });
+    });
+    document.querySelectorAll("[data-edit-fine]").forEach(function(b){
+      b.addEventListener("click", function(){ openFineForm(b.dataset.editFine); });
+    });
+    document.querySelectorAll("[data-delete-fine]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var f = data.modules.fines.find(function(x){ return x.id === b.dataset.deleteFine; });
+        if (!f) return;
+        var p = playerById(f.playerId);
+        confirmModal("Borrar multa",
+          "Se borrará la multa de " + fmtMoney(f.amount) + " a " + (p ? p.name : "ese jugador") +
+          " («" + f.concept + "»). Esta acción no se puede deshacer.",
+          "Sí, borrar", function(){
+            data.modules.fines = data.modules.fines.filter(function(x){ return x.id !== f.id; });
+            if (editingFineId === f.id) closeFineForm();
+            save(); renderAll();
+            toast("Multa borrada");
+          });
+      });
+    });
+  }
+  function openFineForm(id){
+    if (!id && !requirePlayers()) return;
+    editingFineId = id;
+    fillPlayerSelect("ff-player", false);
+    var f = id ? data.modules.fines.find(function(x){ return x.id === id; }) : null;
+    $("fine-form-title").textContent = f ? "Editar multa" : "Nueva multa";
+    $("fine-form-save").textContent = f ? "Guardar cambios" : "Guardar multa";
+    if (f) $("ff-player").value = f.playerId;
+    $("ff-concept").value = f ? f.concept : "";
+    $("ff-amount").value = f ? f.amount : "";
+    $("ff-date").value = f ? f.date : todayIso();
+    $("ff-status").value = f ? f.status : "pendiente";
+    $("ff-notes").value = f ? f.notes : "";
+    $("fine-form-error").classList.remove("show");
+    $("fine-form").classList.remove("hidden");
+    $("fine-form").scrollIntoView({behavior:"smooth", block:"start"});
+    $("ff-concept").focus();
+  }
+  function closeFineForm(){
+    editingFineId = null;
+    $("fine-form").classList.add("hidden");
+  }
+  $("btn-add-fine").addEventListener("click", function(){ openFineForm(null); });
+  $("fine-form-cancel").addEventListener("click", closeFineForm);
+  $("fine-filter").addEventListener("change", renderFines);
+  $("fine-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("fine-form-error");
+    function fail(msg){ err.textContent = "⚠ " + msg; err.classList.add("show"); }
+    var playerId = $("ff-player").value;
+    var concept = $("ff-concept").value.trim();
+    var amount = Math.round((parseFloat(String($("ff-amount").value).replace(",", ".")) || 0) * 100) / 100;
+    var date = $("ff-date").value;
+    if (!playerById(playerId)) return fail("Elige un jugador de la plantilla.");
+    if (!concept) return fail("Escribe el concepto de la multa.");
+    if (!(amount > 0)) return fail("El importe debe ser mayor que 0 €.");
+    if (!date) return fail("La fecha es obligatoria.");
+    var fields = {
+      playerId: playerId, concept: concept.slice(0,80), amount: amount, date: date,
+      status: $("ff-status").value, notes: $("ff-notes").value.trim().slice(0,300)
+    };
+    if (editingFineId){
+      var f = data.modules.fines.find(function(x){ return x.id === editingFineId; });
+      if (f) Object.assign(f, fields);
+      toast("Multa actualizada ✓");
+    } else {
+      fields.id = uid();
+      data.modules.fines.push(fields);
+      toast("Multa registrada " + (fields.status === "pagada" ? "✓ pagada" : "◷ pendiente"));
+    }
+    save(); closeFineForm(); renderAll();
+  });
+
+  /* ---------- Lesiones ---------- */
+  var editingInjuryId = null;
+  function daysBetween(fromIso, toIso){
+    var a = fromIso.split("-"), b = toIso.split("-");
+    var d1 = new Date(+a[0], +a[1]-1, +a[2]);
+    var d2 = new Date(+b[0], +b[1]-1, +b[2]);
+    return Math.round((d2 - d1) / 86400000);
+  }
+  function renderInjuries(){
+    fillPlayerSelect("inf-player", true);
+    var filter = $("injury-filter").value;
+    var list = data.modules.injuries.filter(function(i){
+      return filter === "todas" || i.status === filter;
+    }).sort(function(a,b){
+      if (a.status !== b.status) return a.status === "activa" ? -1 : 1;
+      return (a.returnDate || "9999-12-31").localeCompare(b.returnDate || "9999-12-31") ||
+        b.start.localeCompare(a.start);
+    });
+    var active = data.modules.injuries.filter(function(i){ return i.status === "activa"; }).length;
+    $("injury-count").textContent = data.modules.injuries.length
+      ? active + (active === 1 ? " activa" : " activas") + " · " + list.length + " en pantalla" : "";
+    $("injuries-empty").classList.toggle("hidden", list.length !== 0);
+    var today = todayIso();
+    $("injuries-list").innerHTML = list.map(function(inj){
+      var p = playerById(inj.playerId);
+      var isActive = inj.status === "activa";
+      var daysOut = Math.max(0, daysBetween(inj.start, today));
+      var returnLine = "";
+      if (inj.returnDate){
+        var left = daysBetween(today, inj.returnDate);
+        returnLine = '<span>↩ Vuelta estimada: ' + esc(fmtDate(inj.returnDate)) +
+          (isActive ? (left > 0 ? " (faltan " + left + (left === 1 ? " día" : " días") + ")"
+                       : left === 0 ? " (¡hoy!)" : " (hace " + (-left) + " días, revisar)") : "") + '</span>';
+      } else if (isActive) {
+        returnLine = '<span>↩ Vuelta estimada: sin fecha</span>';
+      }
+      return '<article class="mini-card' + (isActive ? " active-injury" : "") + '">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap">' +
+          '<span class="title">' + esc(p ? p.name : "Jugador") + '</span>' +
+          '<span class="status-pill ' + (isActive ? "active" : "recovered") + '">' +
+            (isActive ? "✚ Lesionado" : "✓ Recuperado") + '</span>' +
+        '</div>' +
+        '<div class="title" style="font-size:1rem">' + esc(inj.type) + '</div>' +
+        '<div class="meta">' +
+          '<span>📅 Desde: ' + esc(fmtDate(inj.start)) +
+            (isActive ? " · " + daysOut + (daysOut === 1 ? " día de baja" : " días de baja") : "") + '</span>' +
+          returnLine +
+          (inj.notes ? '<span>▤ ' + esc(inj.notes) + '</span>' : '') +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn small ' + (isActive ? "primary" : "") + '" data-toggle-injury="' + inj.id + '">' +
+            (isActive ? "✓ Marcar recuperado" : "✚ Reactivar lesión") + '</button>' +
+          '<button class="btn small" data-edit-injury="' + inj.id + '">✎ Editar</button>' +
+          '<button class="btn small danger" data-delete-injury="' + inj.id + '">✕ Borrar</button>' +
+        '</div></article>';
+    }).join("");
+    document.querySelectorAll("[data-toggle-injury]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var inj = data.modules.injuries.find(function(x){ return x.id === b.dataset.toggleInjury; });
+        if (!inj) return;
+        inj.status = inj.status === "activa" ? "recuperado" : "activa";
+        save(); renderAll();
+        toast(inj.status === "recuperado" ? "Jugador recuperado ✓" : "Lesión reactivada ✚");
+      });
+    });
+    document.querySelectorAll("[data-edit-injury]").forEach(function(b){
+      b.addEventListener("click", function(){ openInjuryForm(b.dataset.editInjury); });
+    });
+    document.querySelectorAll("[data-delete-injury]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var inj = data.modules.injuries.find(function(x){ return x.id === b.dataset.deleteInjury; });
+        if (!inj) return;
+        var p = playerById(inj.playerId);
+        confirmModal("Borrar lesión",
+          "Se borrará el registro de «" + inj.type + "» de " + (p ? p.name : "ese jugador") +
+          ". Esta acción no se puede deshacer.",
+          "Sí, borrar", function(){
+            data.modules.injuries = data.modules.injuries.filter(function(x){ return x.id !== inj.id; });
+            if (editingInjuryId === inj.id) closeInjuryForm();
+            save(); renderAll();
+            toast("Lesión borrada");
+          });
+      });
+    });
+  }
+  function openInjuryForm(id){
+    if (!id && !requirePlayers()) return;
+    editingInjuryId = id;
+    fillPlayerSelect("inf-player", false);
+    var inj = id ? data.modules.injuries.find(function(x){ return x.id === id; }) : null;
+    $("injury-form-title").textContent = inj ? "Editar lesión" : "Registrar lesión";
+    $("injury-form-save").textContent = inj ? "Guardar cambios" : "Guardar lesión";
+    if (inj) $("inf-player").value = inj.playerId;
+    $("inf-type").value = inj ? inj.type : "";
+    $("inf-start").value = inj ? inj.start : todayIso();
+    $("inf-return").value = inj ? inj.returnDate : "";
+    $("inf-status").value = inj ? inj.status : "activa";
+    $("inf-notes").value = inj ? inj.notes : "";
+    $("injury-form-error").classList.remove("show");
+    $("injury-form").classList.remove("hidden");
+    $("injury-form").scrollIntoView({behavior:"smooth", block:"start"});
+    $("inf-type").focus();
+  }
+  function closeInjuryForm(){
+    editingInjuryId = null;
+    $("injury-form").classList.add("hidden");
+  }
+  $("btn-add-injury").addEventListener("click", function(){ openInjuryForm(null); });
+  $("injury-form-cancel").addEventListener("click", closeInjuryForm);
+  $("injury-filter").addEventListener("change", renderInjuries);
+  $("injury-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("injury-form-error");
+    function fail(msg){ err.textContent = "⚠ " + msg; err.classList.add("show"); }
+    var playerId = $("inf-player").value;
+    var type = $("inf-type").value.trim();
+    var start = $("inf-start").value;
+    var returnDate = $("inf-return").value;
+    if (!playerById(playerId)) return fail("Elige un jugador de la plantilla.");
+    if (!type) return fail("Escribe el tipo o la zona de la lesión.");
+    if (!start) return fail("La fecha de inicio es obligatoria.");
+    if (returnDate && returnDate < start)
+      return fail("La vuelta estimada no puede ser anterior al inicio de la lesión.");
+    var fields = {
+      playerId: playerId, type: type.slice(0,80), start: start, returnDate: returnDate,
+      status: $("inf-status").value, notes: $("inf-notes").value.trim().slice(0,300)
+    };
+    if (editingInjuryId){
+      var inj = data.modules.injuries.find(function(x){ return x.id === editingInjuryId; });
+      if (inj) Object.assign(inj, fields);
+      toast("Lesión actualizada ✓");
+    } else {
+      fields.id = uid();
+      data.modules.injuries.push(fields);
+      toast("Lesión registrada ✚");
+    }
+    save(); closeInjuryForm(); renderAll();
+  });
+
+  /* ---------- Botones de apertura sueltos ---------- */
+  document.querySelectorAll("[data-open-match]").forEach(function(b){
+    if (b.hasAttribute("data-goto")) return;
+    b.addEventListener("click", function(){ openMatchForm(null); });
+  });
+  document.querySelectorAll("[data-open-fine]").forEach(function(b){
+    if (b.hasAttribute("data-goto")) return;
+    b.addEventListener("click", function(){ openFineForm(null); });
+  });
+  document.querySelectorAll("[data-open-injury]").forEach(function(b){
+    if (b.hasAttribute("data-goto")) return;
+    b.addEventListener("click", function(){ openInjuryForm(null); });
+  });
+  document.querySelectorAll("[data-goto-plantilla]").forEach(function(b){
+    b.addEventListener("click", function(){ showView("plantilla"); openPlayerForm(null); });
+  });
+
+  /* ---------- Render general ---------- */
+  function renderAll(){
+    renderSummary();
+    renderPlayers();
+    renderSessions();
+    renderMarking();
+    renderPeriodStats();
+    renderMatches();
+    renderStats();
+    renderBoard();
+    renderFines();
+    renderInjuries();
+  }
+  boardTokens = defaultTokens();
+  renderAll();
+})();
+</script>
+</body>
+</html>
